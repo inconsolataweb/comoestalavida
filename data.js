@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-11-30T19:42:55+01:00",
+  "generado": "2026-11-30T19:46:06+01:00",
   "luz": {
     "fecha": "2026-11-30",
     "actualizado": "2026-11-30",
@@ -1529,65 +1529,69 @@ window.CELV = {
     ]
   },
   "omie": {
-    "fecha": "2026-11-09",
-    "actualizado": "2026-11-09",
+    "fecha": "2026-12-01",
+    "actualizado": "2026-11-30",
     "serie": [
       [
-        "26 oct",
-        196.86
+        "18 nov",
+        52.13
       ],
       [
-        "27 oct",
-        206.89
+        "19 nov",
+        32.68
       ],
       [
-        "28 oct",
-        197.46
+        "20 nov",
+        141.71
       ],
       [
-        "29 oct",
-        231.01
+        "21 nov",
+        148.44
       ],
       [
-        "30 oct",
-        244.69
+        "22 nov",
+        65.14
       ],
       [
-        "31 oct",
-        208.98
+        "23 nov",
+        205.2
       ],
       [
-        "1 nov",
-        163.19
+        "24 nov",
+        210.13
       ],
       [
-        "2 nov",
-        177.06
+        "25 nov",
+        110.87
       ],
       [
-        "3 nov",
-        186.49
+        "26 nov",
+        194.35
       ],
       [
-        "4 nov",
-        246.01
+        "27 nov",
+        221.92
       ],
       [
-        "5 nov",
-        238.69
+        "28 nov",
+        211.39
       ],
       [
-        "6 nov",
-        245.63
+        "29 nov",
+        208.88
       ],
       [
-        "9 nov",
-        179.67
+        "30 nov",
+        222.06
+      ],
+      [
+        "1 dic",
+        227.08
       ]
     ],
     "fuente": {
-      "nombre": "OMIE, vía tarifaluzhora.es y Noticias Trabajo",
-      "url": "https://www.noticiastrabajo.es/economia/consumo/precio-luz-por-horas-9-noviembre-2026/"
+      "nombre": "OMIE vía REE (precio mercado spot, media diaria)",
+      "url": "https://www.ree.es/es/datos/mercados"
     }
   },
   "pension": {
