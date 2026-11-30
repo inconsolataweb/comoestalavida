@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-11-30T17:52:57+01:00",
+  "generado": "2026-11-30T19:42:55+01:00",
   "luz": {
     "fecha": "2026-11-30",
     "actualizado": "2026-11-30",
@@ -390,8 +390,8 @@ window.CELV = {
       ],
       [
         "30 nov",
-        1.491,
-        1.723
+        1.485,
+        1.717
       ]
     ],
     "hace_un_anio": {
@@ -414,13 +414,9 @@ window.CELV = {
     }
   },
   "brent": {
-    "fecha": "2026-11-24",
-    "actualizado": "2026-11-25",
+    "fecha": "2026-11-27",
+    "actualizado": "2026-11-30",
     "serie": [
-      [
-        "30 abr",
-        124.24
-      ],
       [
         "15 may",
         113.96
@@ -464,11 +460,15 @@ window.CELV = {
       [
         "24 nov",
         91.8
+      ],
+      [
+        "27 nov",
+        95.44
       ]
     ],
     "fuente": {
-      "nombre": "EIA vía FRED (spot)",
-      "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU"
+      "nombre": "ICE Brent (futuro, cierre) vía Yahoo Finanzas",
+      "url": "https://finance.yahoo.com/quote/BZ=F/"
     }
   },
   "butano": {
@@ -1942,15 +1942,11 @@ window.CELV = {
     }
   },
   "seguro_coche": {
-    "fecha": "2026-09-30",
-    "actualizado": "2026-10-14",
+    "fecha": "2026-10-28",
+    "actualizado": "2026-11-30",
     "valor": 4.5,
     "anterior": 4.5,
     "serie": [
-      [
-        "jun",
-        4.5
-      ],
       [
         "jul",
         4.5
@@ -1961,6 +1957,10 @@ window.CELV = {
       ],
       [
         "sep",
+        4.5
+      ],
+      [
+        "oct",
         4.5
       ]
     ],
