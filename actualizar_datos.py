@@ -18,7 +18,7 @@ paro, salario mínimo, sello) lo actualiza la tarea diaria de Claude o se cambia
 Uso:  python3 actualizar_datos.py            (lee y reescribe ./data.js)
 Solo usa la biblioteca estándar de Python 3.9+.
 """
-import csv, io, json, os, re, sys, datetime as dt, urllib.request
+import csv, io, json, os, re, ssl, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
 
 DATA = "data.js"
@@ -34,13 +34,25 @@ INE_SERIE_SUBYACENTE = "IPC292510"   # opcional: "Índice general sin alimentos 
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 
 
-def get(url, timeout=60, intentos=4):
+def _ctx_tls12():
+    # El servidor del Ministerio corta a veces la conexión con TLS 1.3: se reintenta con TLS 1.2.
+    c = ssl.create_default_context()
+    c.maximum_version = ssl.TLSVersion.TLSv1_2
+    try:
+        c.set_ciphers("DEFAULT@SECLEVEL=1")
+    except ssl.SSLError:
+        pass
+    return c
+
+
+def get(url, timeout=60, intentos=4, ua="Mozilla/5.0 (compatible; comoestalavida/1.0)"):
     """Descarga con reintentos: el BCE y el INE a veces dan 504 al primer intento."""
     import time
     for i in range(intentos):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "comoestalavida/1.0", "Accept": "application/json, text/csv"})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "application/json, text/csv, */*"})
+            ctx = _ctx_tls12() if i % 2 == 1 else None
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
                 return r.read()
         except Exception:
             if i == intentos - 1:
@@ -156,16 +168,69 @@ def actualizar_ipc(d):
     d["ipc"]["fuente"] = {"nombre": "INE", "url": "https://www.ine.es/"}
 
 
-def actualizar_brent(d):
-    txt = get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU").decode()
+def _brent_fred():
+    txt = get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU", timeout=40, intentos=2).decode()
     filas = [r for r in csv.reader(io.StringIO(txt)) if r and r[1] not in (".", "DCOILBRENTEU")]
-    fecha, valor = filas[-1][0], round(float(filas[-1][1]), 2)
+    return filas[-1][0], round(float(filas[-1][1]), 2), {"nombre": "EIA vía FRED (spot)", "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU"}
+
+
+def _brent_yahoo():
+    # Futuro del Brent (ICE, primer vencimiento): cierre diario
+    j = json.loads(get("https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=10d&interval=1d", timeout=40, intentos=3))
+    r = j["chart"]["result"][0]
+    pares = [(t, c) for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if c is not None]
+    t, c = pares[-1]
+    if dt.datetime.fromtimestamp(t, MADRID).date() == HOY and len(pares) > 1 and dt.datetime.now(MADRID).hour < 23:
+        t, c = pares[-2]          # el de hoy aún no ha cerrado: se usa el último cierre
+    return dt.datetime.fromtimestamp(t, MADRID).date().isoformat(), round(float(c), 2), {"nombre": "ICE Brent (futuro, cierre) vía Yahoo Finanzas", "url": "https://finance.yahoo.com/quote/BZ=F/"}
+
+
+def actualizar_brent(d):
+    """Primero el futuro (diario, sin retraso); si falla, el spot de FRED (lleva una semana de retraso)."""
+    err = None
+    for fuente in (_brent_yahoo, _brent_fred):
+        try:
+            fecha, valor, src = fuente()
+            break
+        except Exception as e:
+            err = e
+    else:
+        raise err
     B = d["brent"]
-    if fecha != B.get("fecha"):
+    if fecha > (B.get("fecha") or ""):
         f = dt.date.fromisoformat(fecha)
         B["serie"] = (B["serie"] + [[f"{f.day} {MESES[f.month - 1]}", valor]])[-12:]
         B.update(fecha=fecha, actualizado=HOY.isoformat())
-        B["fuente"] = {"nombre": "EIA vía FRED (spot)", "url": "https://fred.stlouisfed.org/series/DCOILBRENTEU"}
+        B["fuente"] = src
+
+
+# ---------------------------------------------------------------------------------------------
+# OMIE: precio medio diario del mercado mayorista, vía la API de REE (indicador «precio mercado spot»)
+# ---------------------------------------------------------------------------------------------
+def actualizar_omie(d):
+    ini = (HOY - dt.timedelta(days=16)).isoformat()
+    fin = (HOY + dt.timedelta(days=1)).isoformat()
+    url = ("https://apidatos.ree.es/es/datos/mercados/precios-mercados-tiempo-real"
+           f"?start_date={ini}T00:00&end_date={fin}T23:59&time_trunc=day")
+    j = json.loads(get(url, timeout=60))
+    serie = None
+    for inc in j.get("included", []):
+        t = (inc.get("attributes", {}).get("title") or inc.get("type") or "").lower()
+        if "spot" in t:
+            serie = inc["attributes"]["values"]
+    if not serie:
+        raise RuntimeError("REE no ha devuelto el precio spot")
+    puntos = []
+    for v in serie:
+        f = dt.date.fromisoformat(v["datetime"][:10])
+        puntos.append((f, round(float(v["value"]), 2)))
+    puntos.sort()
+    O = d["omie"]
+    ult = puntos[-1][0].isoformat()
+    if ult != O.get("fecha"):
+        O["serie"] = [[f"{f.day} {MESES[f.month - 1]}", v] for f, v in puntos[-14:]]
+        O.update(fecha=ult, actualizado=HOY.isoformat(),
+                 fuente={"nombre": "OMIE vía REE (precio mercado spot, media diaria)", "url": "https://www.ree.es/es/datos/mercados"})
 
 
 # ---------------------------------------------------------------------------------------------
@@ -284,7 +349,8 @@ def actualizar_ine(d):
     # Seguro del coche
     if "seguro_coche" in cods:
         datos = ultimos_ine(cods["seguro_coche"], 6)
-        if datos and datos[-1][2] != d["seguro_coche"]["valor"]:
+        fnueva = f"{datos[-1][0]}-{datos[-1][1]:02d}-28" if datos else None
+        if datos and fnueva > d["seguro_coche"].get("fecha", ""):
             sc = d["seguro_coche"]
             sc.update(anterior=sc["valor"], valor=datos[-1][2], fecha=f"{datos[-1][0]}-{datos[-1][1]:02d}-28", actualizado=HOY.isoformat())
             sc["serie"] = [[MESES[m - 1], v] for a, m, v in datos[-4:]]
@@ -310,7 +376,7 @@ def actualizar_ine(d):
 def main():
     cab, d = cargar()
     errores = []
-    pasos = [("luz", actualizar_luz), ("carburantes", actualizar_carburantes), ("brent", actualizar_brent),
+    pasos = [("luz", actualizar_luz), ("carburantes", actualizar_carburantes), ("brent", actualizar_brent), ("omie", actualizar_omie),
              ("euribor", actualizar_euribor), ("bce", actualizar_bce), ("depositos", actualizar_depositos),
              ("ine", actualizar_ine), ("ipc", actualizar_ipc)]
     for nombre, f in pasos:
