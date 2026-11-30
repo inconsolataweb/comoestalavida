@@ -210,7 +210,7 @@ def actualizar_brent(d):
 def actualizar_omie(d):
     """Media diaria del precio spot (OMIE) a partir de los datos horarios de REE, día a día."""
     medias = {}
-    for k in range(14, -2, -1):
+    for k in range(14, -1, -1):   # hasta hoy (el de mañana lo da OMIE por la tarde)
         dia = HOY - dt.timedelta(days=k)
         url = ("https://apidatos.ree.es/es/datos/mercados/precios-mercados-tiempo-real"
                f"?start_date={dia.isoformat()}T00:00&end_date={dia.isoformat()}T23:59&time_trunc=hour")
