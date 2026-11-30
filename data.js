@@ -472,9 +472,9 @@ window.CELV = {
     }
   },
   "butano": {
-    "fecha": "2026-09-15",
-    "actualizado": "2026-09-15",
-    "valor": 18.84,
+    "fecha": "2026-11-17",
+    "actualizado": "2026-11-30",
+    "valor": 19.55,
     "tope": 19.55,
     "serie": [
       [
@@ -486,6 +486,10 @@ window.CELV = {
         16.35
       ],
       [
+        "may",
+        15.39
+      ],
+      [
         "jul",
         17.83
       ],
@@ -495,13 +499,14 @@ window.CELV = {
       ],
       [
         "nov",
-        18.84
+        19.55
       ]
     ],
     "fuente": {
-      "nombre": "Ecoticias (RDL 25/2026)",
-      "url": "https://www.ecoticias.com/hoyeco/tarifa-regulada-gas-butano-octubre-2026/39164/"
-    }
+      "nombre": "BOE, Resolución de 12 de noviembre de 2026",
+      "url": "https://www.boe.es/boe/dias/2026/11/16/pdfs/BOE-A-2026-23896.pdf"
+    },
+    "anterior": 18.84
   },
   "euribor": {
     "fecha": "2026-10-28",
@@ -654,9 +659,9 @@ window.CELV = {
     }
   },
   "gasoleo_c": {
-    "fecha": "2026-10-19",
-    "actualizado": "2026-10-22",
-    "valor": 1.521,
+    "fecha": "2026-11-23",
+    "actualizado": "2026-11-30",
+    "valor": 1.357,
     "junio": 1.375,
     "fuente": {
       "nombre": "Boletín Petrolero UE, vía Selectra",
@@ -672,10 +677,19 @@ window.CELV = {
         1.543
       ],
       [
+        "28 sep",
+        1.526
+      ],
+      [
         "19 oct",
         1.521
+      ],
+      [
+        "23 nov",
+        1.357
       ]
-    ]
+    ],
+    "hace_un_anio": 0.939
   },
   "alquiler": {
     "fecha": "2026-10-31",
@@ -1019,14 +1033,14 @@ window.CELV = {
       "texto": "Red Eléctrica publica el precio de la luz de mañana hora a hora."
     },
     {
-      "fecha": "2026-11-13",
-      "titulo": "Viernes 13 de noviembre",
-      "texto": "El INE publica el IPC definitivo de octubre. Con ese dato se decide el impuesto del gasóleo de calefacción de diciembre."
-    },
-    {
       "fecha": "2026-12-01",
       "titulo": "1 de diciembre",
       "texto": "Se conoce la media del euríbor de noviembre, la que usarán las revisiones de diciembre."
+    },
+    {
+      "fecha": "2026-12-02",
+      "titulo": "Miércoles 2 de diciembre",
+      "texto": "El Ministerio de Trabajo publica el paro registrado de noviembre."
     },
     {
       "fecha": "2026-12-17",
@@ -1037,6 +1051,11 @@ window.CELV = {
       "fecha": "2027-01-01",
       "titulo": "1 de enero de 2027",
       "texto": "Nueva revisión de la tarifa regulada del gas, con la materia prima limitada al 15 %."
+    },
+    {
+      "fecha": "2027-01-19",
+      "titulo": "19 de enero de 2027",
+      "texto": "Próxima revisión de la bombona de butano, que ahora está en el tope de 19,55 €."
     },
     {
       "fecha": "2027-06-30",
@@ -2006,10 +2025,10 @@ window.CELV = {
     "zona": "España"
   },
   "salario_medio": {
-    "fecha": "2026-03-31",
-    "actualizado": "2026-06-17",
-    "valor": 2403.8,
-    "interanual": 4.9,
+    "fecha": "2026-06-30",
+    "actualizado": "2026-11-30",
+    "valor": 2512.68,
+    "interanual": 4.0,
     "ees_anual": 29540.26,
     "ees_anio": 2024,
     "ees_mediana": 24497.17,
@@ -2044,8 +2063,8 @@ window.CELV = {
       ]
     ],
     "fuente": {
-      "nombre": "INE: Encuesta Trimestral de Coste Laboral y Encuesta Anual de Estructura Salarial",
-      "url": "https://finorum.com/es/salario-medio-en-espana/"
+      "nombre": "INE: Encuesta Trimestral de Coste Laboral (2.º trimestre de 2026) y Encuesta Anual de Estructura Salarial",
+      "url": "https://www.ine.es/dyngs/Prensa/ETCL2T26.htm"
     }
   },
   "servicios": {

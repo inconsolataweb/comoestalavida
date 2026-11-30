@@ -208,24 +208,29 @@ def actualizar_brent(d):
 # OMIE: precio medio diario del mercado mayorista, vía la API de REE (indicador «precio mercado spot»)
 # ---------------------------------------------------------------------------------------------
 def actualizar_omie(d):
-    ini = (HOY - dt.timedelta(days=16)).isoformat()
-    fin = (HOY + dt.timedelta(days=1)).isoformat()
-    url = ("https://apidatos.ree.es/es/datos/mercados/precios-mercados-tiempo-real"
-           f"?start_date={ini}T00:00&end_date={fin}T23:59&time_trunc=day")
-    j = json.loads(get(url, timeout=60))
-    serie = None
-    for inc in j.get("included", []):
-        t = (inc.get("attributes", {}).get("title") or inc.get("type") or "").lower()
-        if "spot" in t:
-            serie = inc["attributes"]["values"]
-    if not serie:
+    """Media diaria del precio spot (OMIE) a partir de los datos horarios de REE, día a día."""
+    medias = {}
+    for k in range(14, -2, -1):
+        dia = HOY - dt.timedelta(days=k)
+        url = ("https://apidatos.ree.es/es/datos/mercados/precios-mercados-tiempo-real"
+               f"?start_date={dia.isoformat()}T00:00&end_date={dia.isoformat()}T23:59&time_trunc=hour")
+        try:
+            j = json.loads(get(url, timeout=40, intentos=2))
+        except Exception:
+            continue
+        for inc in j.get("included", []):
+            t = (inc.get("attributes", {}).get("title") or inc.get("type") or "").lower()
+            if "spot" in t:
+                vals = [float(v["value"]) for v in inc["attributes"]["values"] if v.get("value") is not None]
+                if len(vals) >= 20:
+                    medias[dia] = round(sum(vals) / len(vals), 2)
+    if not medias:
         raise RuntimeError("REE no ha devuelto el precio spot")
-    puntos = []
-    for v in serie:
-        f = dt.date.fromisoformat(v["datetime"][:10])
-        puntos.append((f, round(float(v["value"]), 2)))
-    puntos.sort()
     O = d["omie"]
+    viejos = {}
+    for et, v in O.get("serie", []):
+        viejos[et] = v
+    puntos = sorted(medias.items())
     ult = puntos[-1][0].isoformat()
     if ult != O.get("fecha"):
         O["serie"] = [[f"{f.day} {MESES[f.month - 1]}", v] for f, v in puntos[-14:]]
