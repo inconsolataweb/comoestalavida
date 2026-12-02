@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-12-02T08:03:29+01:00",
+  "generado": "2026-12-02T13:00:13+01:00",
   "luz": {
     "fecha": "2026-12-02",
     "actualizado": "2026-12-02",
@@ -390,8 +390,8 @@ window.CELV = {
       ],
       [
         "2 dic",
-        1.476,
-        1.708
+        1.475,
+        1.707
       ]
     ],
     "hace_un_anio": {
@@ -2013,15 +2013,15 @@ window.CELV = {
     }
   },
   "depositos": {
-    "fecha": "2026-09-28",
-    "actualizado": "2026-11-09",
-    "valor": 2.29,
-    "anterior": 2.01,
+    "fecha": "2026-10-28",
+    "actualizado": "2026-12-02",
+    "valor": 2.39,
+    "anterior": 2.3,
     "vista": 0.28,
-    "hipoteca": 2.99,
-    "hipoteca_anterior": 3.04,
-    "consumo": 6.84,
-    "consumo_anterior": 7.16,
+    "hipoteca": 3.0,
+    "hipoteca_anterior": 2.99,
+    "consumo": 6.85,
+    "consumo_anterior": 6.84,
     "fuente": {
       "nombre": "BCE, tipos de interés de los bancos en España (MIR)",
       "url": "https://data.ecb.europa.eu/data/datasets/MIR"
