@@ -361,17 +361,22 @@ def actualizar_butano(d):
         ide = m.group(1)
         h = re.sub(r"<[^>]+>", " ", get(f"https://www.boe.es/diario_boe/txt.php?id={ide}", timeout=60).decode("utf-8", "replace"))
         h = re.sub(r"\s+", " ", h)
-        p = re.search(r"(\d{2,3},\d{2,4}) ?c[ée]ntimos de euro ?/ ?kg", h)
+        p = (re.search(r"ser[áa] de (\d{2,3},\d{2,4}) ?(?:cts\.? ?€|c[ée]ntimos de euro) ?/ ?kg", h)
+             or re.search(r"(\d{2,3},\d{2,4}) ?(?:cts\.? ?€|c[ée]ntimos de euro) ?/ ?kg", h))
         if not p:
             raise RuntimeError(f"no encuentro el precio en {ide}")
         pre = _eur(p.group(1)) / 100                    # €/kg antes de impuestos
         precio = round((pre + 0.015) * 12.5 * 1.21, 2)  # + impuesto especial (15 €/t) e IVA, bombona de 12,5 kg
         if B.get("tope"):
             precio = min(precio, B["tope"])
-        # surte efecto el tercer martes del mes de publicación
-        pm = dia.replace(day=1)
-        martes = [pm + dt.timedelta(days=i) for i in range(31) if (pm + dt.timedelta(days=i)).month == pm.month and (pm + dt.timedelta(days=i)).weekday() == 1]
-        efecto = martes[2].isoformat()
+        # entra en vigor «desde las cero horas del día N de mes de año» (el tercer martes)
+        ef = re.search(r"cero horas del d[ií]a (\d{1,2}) de (" + "|".join(MESES_LARGOS) + r") de (20\d\d)", h)
+        if ef:
+            efecto = dt.date(int(ef.group(3)), MESES_LARGOS.index(ef.group(2)) + 1, int(ef.group(1))).isoformat()
+        else:
+            pm = dia.replace(day=1)
+            martes = [pm + dt.timedelta(days=i) for i in range(31) if (pm + dt.timedelta(days=i)).month == pm.month and (pm + dt.timedelta(days=i)).weekday() == 1]
+            efecto = martes[2].isoformat()
         if efecto <= B.get("fecha", "") or efecto > (HOY + dt.timedelta(days=7)).isoformat():
             return
         if efecto > HOY.isoformat():
