@@ -11,7 +11,10 @@ for u in ["https://ec.europa.eu/energy/observatory/reports/latest_prices_with_ta
             open("/tmp/ob.xlsx", "wb").write(b)
         else:
             h = b.decode("utf-8", "replace")
-            print("OBLINKS", [l for l in set(re.findall(r'href="([^"]+)"', h)) if "xls" in l.lower() or "download" in l.lower()][:12])
+            for m in re.finditer(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', h, re.S):
+                t = re.sub(r"<[^>]+>|\s+", " ", m.group(2)).strip()
+                if "xls" in m.group(1).lower() or "price" in t.lower() or "history" in t.lower():
+                    print("OBL", t[:80], "|", m.group(1)[:160])
     except Exception as e: print("OB", u, "ERR", e)
 try:
     import subprocess; subprocess.run(["pip", "install", "-q", "openpyxl"], check=True)
@@ -24,7 +27,7 @@ try:
                 print("FILA", i, row[:10])
             if i > 60: break
 except Exception as e: print("XLS ERR", e)
-for u in ["https://www.idealista.com/sala-de-prensa/informes-precio-vivienda/venta/report/", "https://www.idealista.com/sala-de-prensa/informes-precio-vivienda/alquiler/report/"]:
+for u in []: #/sala-de-prensa/informes-precio-vivienda/venta/report/", "https://www.idealista.com/sala-de-prensa/informes-precio-vivienda/alquiler/report/"]:
     try:
         fu, b = raw(u); h = b.decode("utf-8", "replace")
         print("IDEA", u, len(h), re.findall(r"(\d[\d\.]*,?\d* ?€/m2)", h)[:6], re.findall(r"<title>(.*?)</title>", h)[:1])
