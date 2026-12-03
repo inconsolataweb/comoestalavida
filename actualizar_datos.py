@@ -18,7 +18,7 @@ paro, salario mínimo, sello) lo actualiza la tarea diaria de Claude o se cambia
 Uso:  python3 actualizar_datos.py            (lee y reescribe ./data.js)
 Solo usa la biblioteca estándar de Python 3.9+.
 """
-import csv, io, json, os, re, ssl, sys, datetime as dt, urllib.request
+import csv, io, json, os, re, ssl, sys, datetime as dt, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 DATA = "data.js"
@@ -292,6 +292,121 @@ def actualizar_paro(d):
 
 
 # ---------------------------------------------------------------------------------------------
+# Pensión media: nota mensual de la Seguridad Social (revista.seg-social.es, hacia el día 25)
+# ---------------------------------------------------------------------------------------------
+def _eur(txt):
+    return float(txt.replace(".", "").replace(",", "."))
+
+
+def actualizar_pension(d):
+    base = "https://revista.seg-social.es"
+    enlaces = []
+    for pag in ("/estadisticas", "/"):
+        try:
+            h = get(base + pag, timeout=60).decode("utf-8", "replace")
+        except Exception:
+            continue
+        for u in re.findall(r'href="(https://revista\.seg-social\.es/-/[^"?#]+)', h):
+            ul = urllib.parse.unquote(u).lower()
+            if ("pension-media" in ul or "nomina-pensiones" in ul or "pensión-media" in ul) and u not in enlaces:
+                enlaces.append(u)
+    P = d["pension"]
+    for url in enlaces[:6]:
+        t = re.sub(r"<[^>]+>", " ", get(url, timeout=60).decode("utf-8", "replace"))
+        t = re.sub(r"\s+", " ", t).replace("&nbsp;", " ")
+        jub = re.search(r"pensi[oó]n media de jubilaci[oó]n[^.]{0,120}?([\d\.]+,\d{1,2}) euros", t, re.I)
+        sis = re.search(r"pensi[oó]n media del sistema[^.]{0,120}?([\d\.]+,\d{1,2}) euros", t, re.I)
+        mes = re.search(r"en (" + "|".join(MESES_LARGOS) + r")(?: de (20\d\d))?", (sis or jub).string[(sis or jub).start():(sis or jub).start() + 300], re.I) if (sis or jub) else None
+        ia = re.search(r"pensi[oó]n media de jubilaci[oó]n[^%]{0,160}?un ([\d,]+) ?% m[aá]s", t, re.I)
+        mu = re.search(r"(" + "|".join(MESES_LARGOS) + r")-(20\d\d)", urllib.parse.unquote(url).lower())
+        if not (jub and (mes or mu)):
+            continue
+        if mu:
+            m, a = MESES_LARGOS.index(mu.group(1)) + 1, int(mu.group(2))
+        else:
+            m = MESES_LARGOS.index(mes.group(1).lower()) + 1
+            a = int(mes.group(2)) if mes.group(2) else (HOY.year - 1 if m > HOY.month else HOY.year)
+        fecha = f"{a}-{m:02d}-25"
+        if fecha <= P.get("fecha", ""):
+            return
+        v = _eur(jub.group(1))
+        if not (900 < v < 3000):
+            continue
+        P.update(fecha=fecha, actualizado=HOY.isoformat(), valor=v, fuente={"nombre": "Seguridad Social", "url": url})
+        if sis:
+            P["media_sistema"] = _eur(sis.group(1))
+        if ia:
+            P["hace_un_anio"] = round(v / (1 + _eur(ia.group(1)) / 100), 1)
+        return
+    raise RuntimeError("no he encontrado la nota de pensiones")
+
+
+# ---------------------------------------------------------------------------------------------
+# Butano: resolución bimestral del BOE (precio máximo antes de impuestos de la bombona de 8-20 kg)
+# ---------------------------------------------------------------------------------------------
+def actualizar_butano(d):
+    B = d["butano"]
+    for k in range(0, 12):
+        dia = HOY - dt.timedelta(days=k)
+        if dia.weekday() == 6:
+            continue
+        try:
+            j = json.loads(get(f"https://www.boe.es/datosabiertos/api/boe/sumario/{dia:%Y%m%d}", timeout=60, intentos=2))
+        except Exception:
+            continue
+        txt = json.dumps(j, ensure_ascii=False)
+        m = re.search(r'"identificador": "(BOE-A-\d{4}-\d+)"[^{}]*?"titulo": "[^"]*butano comercial envasado[^"]*"', txt)
+        if not m:
+            continue
+        ide = m.group(1)
+        h = re.sub(r"<[^>]+>", " ", get(f"https://www.boe.es/diario_boe/txt.php?id={ide}", timeout=60).decode("utf-8", "replace"))
+        h = re.sub(r"\s+", " ", h)
+        p = re.search(r"(\d{2,3},\d{2,4}) ?c[ée]ntimos de euro ?/ ?kg", h)
+        if not p:
+            raise RuntimeError(f"no encuentro el precio en {ide}")
+        pre = _eur(p.group(1)) / 100                    # €/kg antes de impuestos
+        precio = round((pre + 0.015) * 12.5 * 1.21, 2)  # + impuesto especial (15 €/t) e IVA, bombona de 12,5 kg
+        if B.get("tope"):
+            precio = min(precio, B["tope"])
+        # surte efecto el tercer martes del mes de publicación
+        pm = dia.replace(day=1)
+        martes = [pm + dt.timedelta(days=i) for i in range(31) if (pm + dt.timedelta(days=i)).month == pm.month and (pm + dt.timedelta(days=i)).weekday() == 1]
+        efecto = martes[2].isoformat()
+        if efecto <= B.get("fecha", "") or efecto > (HOY + dt.timedelta(days=7)).isoformat():
+            return
+        if efecto > HOY.isoformat():
+            return                                       # aún no ha entrado en vigor
+        B["anterior"] = B.get("valor")
+        B.update(valor=precio, fecha=efecto, actualizado=HOY.isoformat(),
+                 fuente={"nombre": f"BOE ({ide})", "url": f"https://www.boe.es/diario_boe/txt.php?id={ide}"})
+        et = MESES[dia.month - 1]
+        B["serie"] = [x for x in B.get("serie", []) if x[0] != et][-7:] + [[et, precio]]
+        return
+
+
+# ---------------------------------------------------------------------------------------------
+# Salario medio: coste salarial por trabajador y mes, Encuesta Trimestral de Coste Laboral (INE)
+# ---------------------------------------------------------------------------------------------
+def actualizar_salario(d):
+    j = json.loads(get("https://servicios.ine.es/wstempus/js/ES/DATOS_SERIE/ETCL67?nult=6", timeout=60))
+    datos = sorted([(int(x["Anyo"]), int(x["FK_Periodo"]), float(x["Valor"])) for x in j["Data"] if x.get("Valor") is not None])
+    a, per, v = datos[-1]
+    trim = per - 18                                      # 19..22 -> T1..T4
+    if not 1 <= trim <= 4:
+        raise RuntimeError(f"periodo raro {per}")
+    fecha = f"{a}-{[3, 6, 9, 12][trim - 1]:02d}-{[31, 30, 30, 31][trim - 1]}"
+    S = d["salario_medio"]
+    if fecha <= S.get("fecha", ""):
+        return
+    prev = [x for x in datos if x[0] == a - 1 and x[1] == per]
+    S.update(valor=round(v, 2), fecha=fecha, actualizado=HOY.isoformat())
+    if prev:
+        S["interanual"] = round((v / prev[0][2] - 1) * 100, 1)
+    S["fuente"] = {"nombre": f"INE: Encuesta Trimestral de Coste Laboral ({trim}.º trimestre de {a}) y Encuesta Anual de Estructura Salarial",
+                   "url": "https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736045053&menu=ultiDatos&idp=1254735976596"}
+
+
+# ---------------------------------------------------------------------------------------------
 # BCE: euríbor a 12 meses (media mensual), tipo de la facilidad de depósito y tipos de los bancos
 # en España. API pública: https://data-api.ecb.europa.eu
 # ---------------------------------------------------------------------------------------------
@@ -434,7 +549,7 @@ def actualizar_ine(d):
 def main():
     cab, d = cargar()
     errores = []
-    pasos = [("luz", actualizar_luz), ("carburantes", actualizar_carburantes), ("brent", actualizar_brent), ("omie", actualizar_omie), ("paro", actualizar_paro),
+    pasos = [("luz", actualizar_luz), ("carburantes", actualizar_carburantes), ("brent", actualizar_brent), ("omie", actualizar_omie), ("paro", actualizar_paro), ("pension", actualizar_pension), ("butano", actualizar_butano), ("salario", actualizar_salario),
              ("euribor", actualizar_euribor), ("bce", actualizar_bce), ("depositos", actualizar_depositos),
              ("ine", actualizar_ine), ("ipc", actualizar_ipc)]
     for nombre, f in pasos:
