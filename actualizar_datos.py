@@ -412,6 +412,33 @@ def actualizar_salario(d):
 
 
 # ---------------------------------------------------------------------------------------------
+# Boletín Petrolero de la UE (lunes): gasóleo de calefacción en España y media europea de carburantes
+# ---------------------------------------------------------------------------------------------
+def actualizar_boletin(d):
+    import openpyxl
+    b = get("https://energy.ec.europa.eu/document/download/264c2d0f-f161-4ea3-a777-78faae59bea0_en", timeout=90)
+    ws = openpyxl.load_workbook(io.BytesIO(b), read_only=True, data_only=True).worksheets[0]
+    filas = list(ws.iter_rows(values_only=True))
+    fecha = filas[1][0]
+    fecha = (fecha.date() if hasattr(fecha, "date") else dt.date.fromisoformat(str(fecha)[:10]))
+    es = next(r for r in filas if r and isinstance(r[0], str) and r[0].strip() == "Spain")
+    ue = next(r for r in filas if r and isinstance(r[0], str) and "EUR27" in r[0])
+    G = d["gasoleo_c"]
+    if es[3] and fecha.isoformat() > G.get("fecha", ""):
+        v = round(float(es[3]) / 1000, 3)
+        et = f"{fecha.day} {MESES[fecha.month - 1]}"
+        G["serie"] = (G.get("serie", []) + [[et, v]])[-12:]
+        G.update(valor=v, fecha=fecha.isoformat(), actualizado=HOY.isoformat(),
+                 fuente={"nombre": "Boletín Petrolero de la Comisión Europea (con impuestos)",
+                         "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"})
+    E = d["carburantes"].setdefault("europa", {})
+    if fecha.isoformat() > E.get("fecha", ""):
+        E.update(fecha=fecha.isoformat(), gasolina=round(float(ue[1]) / 1000, 3), diesel=round(float(ue[2]) / 1000, 3),
+                 fuente={"nombre": "Boletín Petrolero de la Comisión Europea (media ponderada UE-27)",
+                         "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"})
+
+
+# ---------------------------------------------------------------------------------------------
 # BCE: euríbor a 12 meses (media mensual), tipo de la facilidad de depósito y tipos de los bancos
 # en España. API pública: https://data-api.ecb.europa.eu
 # ---------------------------------------------------------------------------------------------
@@ -554,7 +581,7 @@ def actualizar_ine(d):
 def main():
     cab, d = cargar()
     errores = []
-    pasos = [("luz", actualizar_luz), ("carburantes", actualizar_carburantes), ("brent", actualizar_brent), ("omie", actualizar_omie), ("paro", actualizar_paro), ("pension", actualizar_pension), ("butano", actualizar_butano), ("salario", actualizar_salario),
+    pasos = [("luz", actualizar_luz), ("carburantes", actualizar_carburantes), ("brent", actualizar_brent), ("omie", actualizar_omie), ("paro", actualizar_paro), ("pension", actualizar_pension), ("butano", actualizar_butano), ("salario", actualizar_salario), ("boletin", actualizar_boletin),
              ("euribor", actualizar_euribor), ("bce", actualizar_bce), ("depositos", actualizar_depositos),
              ("ine", actualizar_ine), ("ipc", actualizar_ipc)]
     for nombre, f in pasos:
