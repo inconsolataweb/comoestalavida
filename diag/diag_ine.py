@@ -1,6 +1,8 @@
-# Diagnóstico 7: prueba del butano como si fuera el 17 de noviembre de 2026.
-import sys, datetime as dt, importlib.util
-spec = importlib.util.spec_from_file_location("ad", "actualizar_datos.py"); ad = importlib.util.module_from_spec(spec); spec.loader.exec_module(ad)
-ad.HOY = dt.date(2026, 11, 17)
-d = {"butano": {"fecha": "2026-09-15", "valor": 18.84, "tope": 19.55, "serie": [["sep", 18.84]]}}
-ad.actualizar_butano(d); print("BUTANO", d)
+# Diagnóstico 8: cómo viene el precio en la resolución del butano.
+import re, urllib.request
+r = urllib.request.Request("https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-23896", headers={"User-Agent": "Mozilla/5.0"})
+h = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", urllib.request.urlopen(r, timeout=60).read().decode("utf-8", "replace")))
+i = h.find("TEXTO ORIGINAL")
+for m in re.finditer(r"(c[ée]ntimo|euros?/|kg|Precio|precio)", h[i:]):
+    pass
+print("TXT", h[i+1800:i+6000])
