@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-12-03T08:41:02+01:00",
+  "generado": "2026-12-03T08:53:52+01:00",
   "luz": {
     "fecha": "2026-12-03",
     "actualizado": "2026-12-03",
@@ -404,12 +404,12 @@ window.CELV = {
       "url": "https://geoportalgasolineras.es/"
     },
     "europa": {
-      "fecha": "2026-10-19",
-      "diesel": 2.139,
-      "gasolina": 1.991,
+      "fecha": "2026-11-30",
+      "diesel": 1.955,
+      "gasolina": 1.745,
       "fuente": {
-        "nombre": "Boletín Petrolero de la Comisión Europea (vía prix-carburant.eu)",
-        "url": "https://prix-carburant.eu/es/articulo/precios-carburantes-europa-19-octubre-2026"
+        "nombre": "Boletín Petrolero de la Comisión Europea (media ponderada UE-27)",
+        "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"
       }
     }
   },
@@ -659,13 +659,13 @@ window.CELV = {
     }
   },
   "gasoleo_c": {
-    "fecha": "2026-11-23",
-    "actualizado": "2026-11-30",
-    "valor": 1.357,
+    "fecha": "2026-11-30",
+    "actualizado": "2026-12-03",
+    "valor": 1.313,
     "junio": 1.375,
     "fuente": {
-      "nombre": "Boletín Petrolero UE, vía Selectra",
-      "url": "https://selectra.es/energia/info/calefaccion/gasoleo"
+      "nombre": "Boletín Petrolero de la Comisión Europea (con impuestos)",
+      "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"
     },
     "serie": [
       [
@@ -687,6 +687,10 @@ window.CELV = {
       [
         "23 nov",
         1.357
+      ],
+      [
+        "30 nov",
+        1.313
       ]
     ],
     "hace_un_anio": 0.939
