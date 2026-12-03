@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-12-03T08:30:19+01:00",
+  "generado": "2026-12-03T08:41:02+01:00",
   "luz": {
     "fecha": "2026-12-03",
     "actualizado": "2026-12-03",
@@ -1585,14 +1585,14 @@ window.CELV = {
     }
   },
   "pension": {
-    "fecha": "2026-10-27",
-    "actualizado": "2026-10-27",
-    "valor": 1577.6,
-    "hace_un_anio": 1510,
-    "media_sistema": 1376.1,
+    "fecha": "2026-11-25",
+    "actualizado": "2026-12-03",
+    "valor": 1580.6,
+    "hace_un_anio": 1511.1,
+    "media_sistema": 1379.1,
     "fuente": {
       "nombre": "Seguridad Social",
-      "url": "https://revista.seg-social.es/-/la-pension-media-del-sistema-de-la-seguridad-social-alcanza-los-1.376-1-euros-en-octubre-un-4-6-mas-alta-que-hace-un-ano"
+      "url": "https://revista.seg-social.es/-/nomina-pensiones-noviembre-2026"
     }
   },
   "bce": {
