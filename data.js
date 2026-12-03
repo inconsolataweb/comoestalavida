@@ -1033,16 +1033,6 @@ window.CELV = {
       "texto": "Red Eléctrica publica el precio de la luz de mañana hora a hora."
     },
     {
-      "fecha": "2026-12-01",
-      "titulo": "1 de diciembre",
-      "texto": "Se conoce la media del euríbor de noviembre, la que usarán las revisiones de diciembre."
-    },
-    {
-      "fecha": "2026-12-02",
-      "titulo": "Miércoles 2 de diciembre",
-      "texto": "El Ministerio de Trabajo publica el paro registrado de noviembre."
-    },
-    {
       "fecha": "2026-12-17",
       "titulo": "17 de diciembre",
       "texto": "Reunión del BCE. Los mercados dan por probable otra subida de tipos, y con ella el euríbor."
@@ -1738,15 +1728,15 @@ window.CELV = {
     }
   },
   "paro": {
-    "fecha": "2026-10-31",
-    "actualizado": "2026-11-04",
-    "valor": 2422633,
-    "anterior": 2379505,
-    "hace_un_anio": 2443766,
+    "fecha": "2026-11-30",
+    "actualizado": "2026-12-03",
+    "valor": 2418399,
+    "anterior": 2422633,
+    "hace_un_anio": 2424961,
     "serie": [
       [
-        "oct 25",
-        2443766
+        "nov 25",
+        2424961
       ],
       [
         "sep 26",
@@ -1755,12 +1745,16 @@ window.CELV = {
       [
         "oct 26",
         2422633
+      ],
+      [
+        "nov 26",
+        2418399
       ]
     ],
-    "afiliados_txt": "más de 22,6 millones, récord",
+    "afiliados_txt": "cerca de 788.000 afiliados más que hace un año",
     "fuente": {
-      "nombre": "Ministerio de Trabajo y Economía Social (vía MAPA y El Salto)",
-      "url": "https://www.elsaltodiario.com/desempleo/afiliacion-bate-nuevo-record-octubre-impulsado-regularizacion-paro-sube-43-128-personas"
+      "nombre": "Ministerio de Trabajo y Economía Social",
+      "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/trabajo14/paginas/2026/021226-datos-paro-registrado-noviembre.aspx"
     },
     "octubres": [
       [

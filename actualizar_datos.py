@@ -239,6 +239,59 @@ def actualizar_omie(d):
 
 
 # ---------------------------------------------------------------------------------------------
+# Paro registrado: nota de prensa mensual del Ministerio de Trabajo en La Moncloa (primeros de mes)
+# ---------------------------------------------------------------------------------------------
+MESES_LARGOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+                "septiembre", "octubre", "noviembre", "diciembre"]
+
+
+def _num(txt):
+    return int(txt.replace(".", "").replace("\u00a0", ""))
+
+
+def actualizar_paro(d):
+    base = "https://www.lamoncloa.gob.es"
+    html = get(base + "/serviciosdeprensa/notasprensa/trabajo14/Paginas/index.aspx", timeout=60).decode("utf-8", "replace")
+    enlaces = []
+    for u in re.findall(r'href="([^"]+\.aspx)"', html):
+        if "paro" in u.lower() and "/notasprensa/trabajo14/" in u.lower() and u not in enlaces:
+            enlaces.append(u if u.startswith("http") else base + u)
+    P = d["paro"]
+    for url in enlaces[:4]:
+        nota = re.sub(r"<[^>]+>", " ", get(url, timeout=60).decode("utf-8", "replace"))
+        nota = re.sub(r"\s+", " ", nota)
+        tit = re.search(r"El paro (baja|sube|aumenta|desciende|bajó|subió|aumentó|descendió)[^.]{0,80}? en ([\d\.]+) personas en (" + "|".join(MESES_LARGOS) + r")", nota, re.I)
+        tot = re.search(r"paro registrado se (?:ha situado|sitúa) en ([\d\.]+)", nota, re.I)
+        ia = re.search(r"interanual[^.]{0,40}?(descendido|bajado|disminuido|reducido|aumentado|subido|crecido|incrementado) en ([\d\.]+) personas", nota, re.I)
+        anio = re.search(r"/(20\d\d)/", url)
+        if not (tit and tot and anio):
+            continue
+        mes = MESES_LARGOS.index(tit.group(3).lower()) + 1
+        a = int(anio.group(1)) - (1 if mes == 12 and HOY.month == 1 else 0)
+        import calendar
+        fecha = dt.date(a, mes, calendar.monthrange(a, mes)[1]).isoformat()
+        if fecha <= P.get("fecha", ""):
+            return            # ya lo tenemos
+        valor = _num(tot.group(1))
+        if not (1_000_000 < valor < 6_000_000):
+            continue
+        signo = 1 if tit.group(1).lower().startswith(("sub", "aument")) else -1
+        anterior = valor - signo * _num(tit.group(2))
+        P.update(fecha=fecha, actualizado=HOY.isoformat(), valor=valor, anterior=anterior,
+                 fuente={"nombre": "Ministerio de Trabajo y Economía Social", "url": url})
+        if ia:
+            s2 = -1 if ia.group(1).lower().startswith(("desc", "baj", "dismi", "redu")) else 1
+            P["hace_un_anio"] = valor - s2 * _num(ia.group(2))
+        et = f"{MESES[mes - 1]} {str(a)[2:]}"
+        serie = [x for x in P.get("serie", []) if x[0] != et]
+        P["serie"] = (serie + [[et, valor]])[-14:]
+        if mes == 10:
+            P["octubres"] = [x for x in P.get("octubres", []) if x[0] != str(a)] + [[str(a), valor]]
+        return
+    raise RuntimeError("no he encontrado la nota del paro en La Moncloa")
+
+
+# ---------------------------------------------------------------------------------------------
 # BCE: euríbor a 12 meses (media mensual), tipo de la facilidad de depósito y tipos de los bancos
 # en España. API pública: https://data-api.ecb.europa.eu
 # ---------------------------------------------------------------------------------------------
@@ -381,7 +434,7 @@ def actualizar_ine(d):
 def main():
     cab, d = cargar()
     errores = []
-    pasos = [("luz", actualizar_luz), ("carburantes", actualizar_carburantes), ("brent", actualizar_brent), ("omie", actualizar_omie),
+    pasos = [("luz", actualizar_luz), ("carburantes", actualizar_carburantes), ("brent", actualizar_brent), ("omie", actualizar_omie), ("paro", actualizar_paro),
              ("euribor", actualizar_euribor), ("bce", actualizar_bce), ("depositos", actualizar_depositos),
              ("ine", actualizar_ine), ("ipc", actualizar_ipc)]
     for nombre, f in pasos:
