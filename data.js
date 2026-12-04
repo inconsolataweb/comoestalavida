@@ -843,135 +843,175 @@ window.CELV = {
     }
   },
   "cesta": {
-    "fecha": "2026-10-31",
-    "actualizado": "2026-11-04",
+    "fecha": "2026-11-30",
+    "actualizado": "2026-12-04",
     "mes": [
       [
         "uvas",
         "Uvas blancas",
-        8.7
+        24.4
       ],
       [
-        "ajos",
-        "Ajos",
-        8.4
+        "zanahoria",
+        "Zanahorias",
+        11
       ],
       [
-        "peras",
-        "Peras conferencia",
-        4.4
+        "harina",
+        "Harina de trigo",
+        4.9
+      ],
+      [
+        "aceite",
+        "Aceite de oliva virgen extra",
+        3
+      ],
+      [
+        "leche",
+        "Leche entera",
+        2
+      ],
+      [
+        "girasol",
+        "Aceite de girasol",
+        1.2
       ],
       [
         "macarrones",
         "Macarrones",
+        1
+      ],
+      [
+        "arroz",
+        "Arroz redondo",
         0.6
       ],
       [
         "huevos",
         "Huevos medianos",
-        -0.05
-      ],
-      [
-        "arroz",
-        "Arroz redondo",
-        -0.4
-      ],
-      [
-        "leche",
-        "Leche entera",
-        -1.7
-      ],
-      [
-        "harina",
-        "Harina de trigo",
-        -2.8
-      ],
-      [
-        "manzana",
-        "Manzanas golden",
-        -3.7
-      ],
-      [
-        "aceite",
-        "Aceite de oliva v. extra",
-        -4.2
-      ],
-      [
-        "zanahoria",
-        "Zanahorias",
-        -10.6
+        0.1
       ],
       [
         "patata",
         "Patatas",
-        -12.5
-      ]
-    ],
-    "anio": [
-      [
-        "girasol",
-        "Aceite de girasol",
-        9.9
-      ],
-      [
-        "macarrones",
-        "Macarrones",
-        1.0
-      ],
-      [
-        "lechuga",
-        "Lechuga iceberg",
-        0.8
-      ],
-      [
-        "harina",
-        "Harina de trigo",
-        -1.7
-      ],
-      [
-        "aceite",
-        "Aceite de oliva v. extra",
-        -1.7
+        0
       ],
       [
         "ajos",
         "Ajos",
+        -1.1
+      ],
+      [
+        "lechuga",
+        "Lechuga iceberg",
         -2.5
-      ],
-      [
-        "limon",
-        "Limones",
-        -3.0
-      ],
-      [
-        "arroz",
-        "Arroz redondo",
-        -3.1
-      ],
-      [
-        "huevos",
-        "Huevos medianos",
-        -3.5
-      ],
-      [
-        "manzana",
-        "Manzanas golden",
-        -6.8
-      ],
-      [
-        "zanahoria",
-        "Zanahorias",
-        -7.7
       ],
       [
         "cebolla",
         "Cebollas",
-        -9.0
+        -3.2
+      ],
+      [
+        "manzana",
+        "Manzanas golden",
+        -5
+      ],
+      [
+        "peras",
+        "Peras conferencia",
+        -10.3
+      ],
+      [
+        "limon",
+        "Limones",
+        -16.6
+      ]
+    ],
+    "anio": [
+      [
+        "uvas",
+        "Uvas blancas",
+        37
+      ],
+      [
+        "girasol",
+        "Aceite de girasol",
+        7.4
+      ],
+      [
+        "zanahoria",
+        "Zanahorias",
+        6.6
+      ],
+      [
+        "harina",
+        "Harina de trigo",
+        3.2
+      ],
+      [
+        "macarrones",
+        "Macarrones",
+        3
+      ],
+      [
+        "lechuga",
+        "Lechuga iceberg",
+        3
+      ],
+      [
+        "peras",
+        "Peras conferencia",
+        2.3
+      ],
+      [
+        "leche",
+        "Leche entera",
+        1.1
+      ],
+      [
+        "aceite",
+        "Aceite de oliva virgen extra",
+        -1.3
+      ],
+      [
+        "ajos",
+        "Ajos",
+        -2.1
+      ],
+      [
+        "arroz",
+        "Arroz redondo",
+        -2.4
+      ],
+      [
+        "limon",
+        "Limones",
+        -3.1
+      ],
+      [
+        "manzana",
+        "Manzanas golden",
+        -4.7
+      ],
+      [
+        "huevos",
+        "Huevos medianos",
+        -5.8
+      ],
+      [
+        "cebolla",
+        "Cebollas",
+        -7.5
+      ],
+      [
+        "patata",
+        "Patatas",
+        -10.2
       ]
     ],
     "fuente": {
       "nombre": "FACUA, vía Agronews",
-      "url": "https://www.agronewscastillayleon.com/precios-alimentos-octubre-2026-uvas-ajos-aceite-girasol"
+      "url": "https://www.agronewscastillayleon.com/encarecimiento-uvas"
     }
   },
   "gas_tur": {
