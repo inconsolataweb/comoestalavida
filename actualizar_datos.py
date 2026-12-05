@@ -70,6 +70,7 @@ def cargar():
 
 def guardar(cabecera, d):
     with open(DATA, "w", encoding="utf-8") as f:
+        d.pop("_boletin_es", None)
         f.write(cabecera + "window.CELV = " + json.dumps(d, ensure_ascii=False, indent=2) + ";\n")
 
 
@@ -126,12 +127,26 @@ def actualizar_luz(d):
 
 
 def actualizar_carburantes(d):
-    url = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
-    j = json.loads(get(url, timeout=180))
-    def media(campo):
-        v = [float(e[campo].replace(",", ".")) for e in j["ListaEESSPrecio"] if e.get(campo)]
+    base = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+    def media(lista, campo):
+        v = [float(e[campo].replace(",", ".")) for e in lista if e.get(campo)]
         return round(sum(v) / len(v), 3)
-    g, di = media("Precio Gasolina 95 E5"), media("Precio Gasoleo A")
+    fuente = {"nombre": "Geoportal de Hidrocarburos (Ministerio)", "url": "https://geoportalgasolineras.es/"}
+    try:
+        j = json.loads(get(base, timeout=180))
+        g, di = media(j["ListaEESSPrecio"], "Precio Gasolina 95 E5"), media(j["ListaEESSPrecio"], "Precio Gasoleo A")
+    except Exception as e1:
+        try:
+            # consultas más ligeras, producto a producto (1 = gasolina 95 E5, 4 = gasóleo A)
+            g = media(json.loads(get(base + "FiltroProducto/1", timeout=120))["ListaEESSPrecio"], "PrecioProducto")
+            di = media(json.loads(get(base + "FiltroProducto/4", timeout=120))["ListaEESSPrecio"], "PrecioProducto")
+        except Exception:
+            # último recurso: precios de España del Boletín Petrolero de la UE (semanal)
+            B = d.get("_boletin_es")
+            if not B or B["fecha"] <= d["carburantes"].get("fecha", ""):
+                raise e1
+            g, di = B["gasolina"], B["diesel"]
+            fuente = {"nombre": "Boletín Petrolero de la UE (el Ministerio no respondía)", "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"}
     C = d["carburantes"]
     etiqueta = f"{HOY.day} {MESES[HOY.month - 1]}"
     ultima = C["serie"][-1]
@@ -142,8 +157,8 @@ def actualizar_carburantes(d):
         else:
             C["serie"] = (C["serie"] + [[etiqueta, g, di]])[-12:]
         C["actualizado"] = HOY.isoformat()
-    C["fecha"] = HOY.isoformat()
-    C["fuente"] = {"nombre": "Geoportal de Hidrocarburos (Ministerio)", "url": "https://geoportalgasolineras.es/"}
+    C["fecha"] = HOY.isoformat() if "Boletín" not in fuente["nombre"] else d["_boletin_es"]["fecha"]
+    C["fuente"] = fuente
 
 
 def serie_ine(cod, n=8):
@@ -423,6 +438,7 @@ def actualizar_boletin(d):
     fecha = (fecha.date() if hasattr(fecha, "date") else dt.date.fromisoformat(str(fecha)[:10]))
     es = next(r for r in filas if r and isinstance(r[0], str) and r[0].strip() == "Spain")
     ue = next(r for r in filas if r and isinstance(r[0], str) and "EUR27" in r[0])
+    d["_boletin_es"] = {"fecha": fecha.isoformat(), "gasolina": round(float(es[1]) / 1000, 3), "diesel": round(float(es[2]) / 1000, 3)}
     G = d["gasoleo_c"]
     if es[3] and fecha.isoformat() > G.get("fecha", ""):
         v = round(float(es[3]) / 1000, 3)
@@ -581,7 +597,7 @@ def actualizar_ine(d):
 def main():
     cab, d = cargar()
     errores = []
-    pasos = [("luz", actualizar_luz), ("carburantes", actualizar_carburantes), ("brent", actualizar_brent), ("omie", actualizar_omie), ("paro", actualizar_paro), ("pension", actualizar_pension), ("butano", actualizar_butano), ("salario", actualizar_salario), ("boletin", actualizar_boletin),
+    pasos = [("luz", actualizar_luz), ("boletin", actualizar_boletin), ("carburantes", actualizar_carburantes), ("brent", actualizar_brent), ("omie", actualizar_omie), ("paro", actualizar_paro), ("pension", actualizar_pension), ("butano", actualizar_butano), ("salario", actualizar_salario),
              ("euribor", actualizar_euribor), ("bce", actualizar_bce), ("depositos", actualizar_depositos),
              ("ine", actualizar_ine), ("ipc", actualizar_ipc)]
     for nombre, f in pasos:
