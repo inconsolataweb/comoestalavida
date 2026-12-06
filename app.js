@@ -44,6 +44,7 @@ function horaGen(){try{return new Date(D.generado).toLocaleTimeString("es-ES",{h
 function badge(iso,frec){if(esHoy(iso)&&frec)return '<span class="hoy" data-tip="Actualizado hoy a las '+horaGen()+'">hoy</span>';if(esNuevo(iso,frec)){var d=dias(iso,hoyISO);return '<span class="nuevo" data-tip="Dato nuevo: llegó '+(d===0?'hoy':d===1?'ayer':'hace '+d+' días')+' ('+corto(iso)+')">nuevo dato</span>';}return "";}
 /* «Dato de hace X días» y cuándo llega el siguiente */
 function cuandoDato(iso){var d=dias(iso,hoyISO);return d<=0?"Dato de hoy":d===1?"Dato de ayer":d<45?"Dato de hace "+d+" días":"Dato de hace "+Math.round(d/30.4)+" meses";}
+var MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];function mesDe(iso,c){var m=MESL[+iso.slice(5,7)-1];return c?m.charAt(0).toUpperCase()+m.slice(1):m;}function mesAntDe(iso){return MESL[(+iso.slice(5,7)+10)%12];}function anioDe(iso){return +iso.slice(0,4);}
 function mesNombre(off){var f=fecha(hoyISO);f.setDate(1);f.setMonth(f.getMonth()+off);return f.toLocaleDateString("es-ES",{month:"long"});}
 function diaMes(iso){return fecha(iso).toLocaleDateString("es-ES",{day:"numeric",month:"long"});}
 function proxButano(){var f=fecha(hoyISO);for(var k=0;k<4;k++){var m=new Date(f.getFullYear(),f.getMonth()+k,1,12);if(m.getMonth()%2!==0)continue;var c=0,dd=new Date(m);while(true){if(dd.getDay()===2){c++;if(c===3)break;}dd.setDate(dd.getDate()+1);}if(dd>=f)return dd;}return null;}
@@ -297,7 +298,7 @@ var tiles=[
  {id:"paro",blk:"paro",sec:"ipc",ico:"maletin",t:"Paro registrado",f:D.paro.fecha,act:D.paro.actualizado,v:fmt(D.paro.valor/1e6,2),u:"millones",
   ant:{k:"Septiembre",ref:fmt(D.paro.anterior/1e6,2)+" M",p:pct(D.paro.valor,D.paro.anterior)},anio:{k:"Oct. 2025",ref:fmt(D.paro.hace_un_anio/1e6,2)+" M",p:pct(D.paro.valor,D.paro.hace_un_anio)},
   sp:D.paro.serie.map(function(d){return d[1];}),n:"Último día del mes, SEPE",
-  info:"Personas apuntadas como demandantes de empleo en las oficinas públicas el último día del mes: "+fmt(D.paro.valor,0)+" en octubre. En otoño suele subir porque acaba la temporada de verano. Mientras, la afiliación a la Seguridad Social está en "+D.paro.afiliados_txt+".",
+  info:"Personas apuntadas como demandantes de empleo en las oficinas públicas el último día del mes: "+fmt(D.paro.valor,0)+" en "+mesDe(D.paro.fecha)+". Suele subir en otoño y en enero, cuando acaban las campañas, y bajar en primavera. Afiliación a la Seguridad Social: "+D.paro.afiliados_txt+".",
   graf:function(b){lineas(b,D.paro.serie,[{k:1,color:css("--anil"),name:"Parados"}],{aria:"Paro registrado",h:220,dec:0,lastFmt:function(v){return fmt(v/1e6,2)+" M";},tipFmt:function(v){return fmt(v,0)+" personas";}});},fuente:D.paro.fuente,nota:"Solo tres puntos: octubre de 2025, septiembre y octubre de 2026."},
  {id:"sello",blk:"sello",sec:"cuenta",ico:"sello",t:"Sello de una carta",f:D.sello.fecha,act:D.sello.actualizado,v:fmt(D.sello.valor,2),u:"€",
   ant:{k:"2025",ref:fmt(D.sello.anterior,2)+" €",p:pct(D.sello.valor,D.sello.anterior)},anio:{k:"2025",ref:fmt(D.sello.anterior,2)+" €",p:pct(D.sello.valor,D.sello.anterior)},
@@ -626,7 +627,7 @@ $("prendas").innerHTML=franjas.map(function(f,k){var t=(mf[k]-mfMin)/((mfMax-mfM
 /* Recibo de la luz (FACUA) */
 $("reciboSub").textContent="Usuario medio de FACUA ("+RC.perfil+"). Euros al mes; faltan los meses sin dato publicado con este perfil.";
 lineas("chRecibo",RC.serie,[{k:1,color:css("--anil"),name:"Recibo"}],{aria:"Recibo mensual de la luz del usuario medio",h:230,dec:0,zero:true,lastFmt:function(v){return eur(v,0);},tipFmt:function(v){return eur(v,2);}});
-$("reciboTxt").innerHTML="Octubre: "+B(eur(RC.valor))+", "+signo(pct(RC.valor,RC.anterior))+" frente a septiembre y "+signo(pct(RC.valor,RC.hace_un_anio))+" frente a octubre de 2025. "+RC.rebaja_iva.texto+" Para este recibo serían unos "+bien(eur(RC.rebaja_iva.ahorro))+" menos.";
+$("reciboTxt").innerHTML=mesDe(RC.fecha,1)+": "+B(eur(RC.valor))+", "+signo(pct(RC.valor,RC.anterior))+" frente a "+mesAntDe(RC.fecha)+" y "+signo(pct(RC.valor,RC.hace_un_anio))+" frente a "+mesDe(RC.fecha)+" de "+(anioDe(RC.fecha)-1)+". "+RC.rebaja_iva.texto+" Para este recibo serían unos "+bien(eur(RC.rebaja_iva.ahorro))+" menos.";
 
 /* ¿Cuánto cuesta hoy…? */
 var tareas=[["lavadora","Una lavadora","a 40 °C",0.9],["radiador","Un radiador eléctrico","1 hora a 1.500 W",1.5],["horno","El horno","1 hora",1.2],["plancha","Planchar","1 hora",1.0],["olla","La vitrocerámica","un cocido de 1 hora",1.4]];
@@ -685,6 +686,21 @@ function filasCesta(id,rows){
   var b=$(id).querySelector(".ver-todo");if(b)b.addEventListener("click",function(){var abierto=b.getAttribute("aria-expanded")==="true";$(id).querySelector(".lista-c").hidden=!abierto;$(id).querySelector(".entera").hidden=abierto;b.setAttribute("aria-expanded",String(!abierto));b.textContent=abierto?"Ver los "+ord.length+" alimentos ▾":"Ver solo los más destacados ▴";});
 }
 filasCesta("cMes",cestaMes);filasCesta("cAnio",cestaAnio);
+/* Textos de la cesta, el aceite y el butano: siempre con el último dato */
+(function(){
+  document.querySelectorAll(".ce-mes").forEach(function(e){e.textContent=mesDe(D.cesta.fecha);});
+  var fm=D.cesta.mes.slice().sort(function(a,b){return b[2]-a[2];}),fa=D.cesta.anio.slice().sort(function(a,b){return b[2]-a[2];});
+  var sube=fm[0],baja=fm[fm.length-1],subeA=fa[0],bajaA=fa[fa.length-1];
+  function n(r){return r[1].charAt(0).toLowerCase()+r[1].slice(1);}
+  var t="En "+mesDe(D.cesta.fecha)+", lo que más ha subido en el súper: "+n(sube)+" (<span class=\"sube-n\">"+signo(sube[2])+"</span> en un mes)";
+  t+=baja[2]<0?"; lo que más ha bajado: "+n(baja)+" (<span class=\"baja-n\">"+signo(baja[2])+"</span>). ":". ";
+  t+="En un año, lo que más ha subido: "+n(subeA)+" ("+B(signo(subeA[2]))+")"+(bajaA[2]<0?"; y lo que más ha bajado: "+n(bajaA)+" ("+signo(bajaA[2])+").":".");
+  $("diceCesta").innerHTML=t;
+  var A=D.aceite;$("aceiteV").textContent=eur(A.valor);
+  var m=$("aceiteM");m.textContent=(A.mes>0?"▲ ":A.mes<0?"▼ ":"")+fmt(Math.abs(A.mes),1)+" %";m.style.color=A.mes>0?"var(--sube)":"var(--baja)";
+  var Bu=D.butano,tope=Bu.tope||19.55;
+  $("diceButano").innerHTML="Yo sigo con mi bombona. Ahora cuesta "+B(eur(Bu.valor))+(Bu.valor>=tope-0.005?", justo el tope que ha puesto el Gobierno: de ahí no puede pasar.":", y no puede pasar de "+B(eur(tope))+".");
+})();
 function balda(id,rows){var o=rows.slice().sort(function(a,b){return a[2]-b[2];});var sel=o.slice(0,4).concat(o.slice(-4));
   $(id).innerHTML=sel.map(function(r){var s=estado(r[2],0.01);return '<div class="prod">'+ico(r[0])+'<span>'+r[1]+'</span><span class="etq '+s+'">'+(r[2]>0?"+":"−")+fmt(Math.abs(r[2]),1)+' %</span></div>';}).join("");}
 balda("estanteMes",cestaMes);balda("estanteAnio",cestaAnio);
@@ -988,7 +1004,7 @@ function serieDe(t){
 function cardsDe(t){var x=[],c;
   switch(t.id){
     case "luz":x=[["lavadora",fmt(0.9*horas[iMin]*100,0)+" cts","Una lavadora a la hora más barata de hoy ("+iMin+"h)"],["luz",fmt(0.9*horas[iMax]*100,0)+" cts","La misma lavadora a la hora más cara ("+iMax+"h)"],["factura",eur(media*250,0),"Energía de 250 kWh al mes al precio de hoy (sin potencia ni impuestos)"],["calendario",(rank7===1?"El más caro":rank7===dias7.length?"El más barato":rank7+".º más caro"),"Hoy, entre los últimos "+dias7.length+" días"]];break;
-    case "recibo":x=[["factura",eur(RC.valor*12,0),"Al año, si todos los meses fueran como octubre"],["monedero",eur(RC.valor-RC.hace_un_anio),"Más que en octubre de 2025"],["hucha",eur(RC.rebaja_iva.ahorro),"Lo que restaría la rebaja del IVA a este recibo"],["nomina",fmt(hLuz(RC.valor,D.smi.valor),1)+" h","De salario mínimo para pagarlo"]];break;
+    case "recibo":x=[["factura",eur(RC.valor*12,0),"Al año, si todos los meses fueran como "+mesDe(RC.fecha)],["monedero",eur(RC.valor-RC.hace_un_anio),(RC.valor>=RC.hace_un_anio?"Más":"Menos")+" que en "+mesDe(RC.fecha)+" de "+(anioDe(RC.fecha)-1)],["hucha",eur(RC.rebaja_iva.ahorro),"Lo que restaría la rebaja del IVA a este recibo"],["nomina",fmt(hLuz(RC.valor,D.smi.valor),1)+" h","De salario mínimo para pagarlo"]];break;
     case "horasluz":x=[["nomina",eur(D.smi.valor*14/12/173.3,2),"Salario mínimo por hora, bruto"],["factura",eur(RC.valor),"Recibo del usuario medio"],["reloj",fmt(hLuz(RC.valor,D.smi.valor)/8,1)+" jornadas","De 8 horas para pagar la luz"]];break;
     case "gasolina":case "diesel":var dz=t.id==="diesel",pv=dz?fl[2]:fl[1],p0=dz?C.hace_un_anio.diesel:C.hace_un_anio.gasolina,eu=dz?C.europa.diesel:C.europa.gasolina;
       x=[["surtidor",eur(pv*50,0),"Llenar 50 litros hoy ("+eur(p0*50,0)+" hace un año)"],["coche",eur(pv*0.06*12000,0),"Al año, 12.000 km con un consumo de 6 l/100 km"],["moneda",eur(eu,3),"Media de la UE ("+corto(C.europa.fecha)+"): España, "+fmt(Math.abs(pct(pv,eu)),0)+" % "+(pv<eu?"más barata":"más cara")],[dz?"surtidor":"diesel",fmt(Math.abs(fl[2]-fl[1])*100,0)+" cts","Diferencia entre diésel y gasolina por litro"]];break;
@@ -1017,7 +1033,7 @@ function leyendaDe(ley,ser){var it=ley||(ser?ser.map(function(x){return [x.color
 /* Gráficos a largo plazo, cuando hay datos */
 function largoDe(t){
   var CA=D.carrera;
-  if(t.id==="ipc")return {sub:"media de cada año",ley:[[css("--sube"),"Inflación media del año"],[css("--albero"),"2026: último dato (octubre)"]],dibuja:function(b){var d=CA.ipc_medio.map(function(r){return [String(r[0]),r[1]];}).concat([["2026",ipc1]]);barras(b,d,{aria:"Inflación media anual",h:220,dec:0,color:function(x,k){return k===d.length-1?css("--albero"):css("--sube");},tipFmt:function(v){return fmt(v,1)+" %";}});}};
+  if(t.id==="ipc")return {sub:"media de cada año",ley:[[css("--sube"),"Inflación media del año"],[css("--albero"),anioDe(D.ipc.fecha)+": último dato ("+mesDe(D.ipc.fecha)+")"]],dibuja:function(b){var d=CA.ipc_medio.map(function(r){return [String(r[0]),r[1]];}).concat([["2026",ipc1]]);barras(b,d,{aria:"Inflación media anual",h:220,dec:0,color:function(x,k){return k===d.length-1?css("--albero"):css("--sube");},tipFmt:function(v){return fmt(v,1)+" %";}});}};
   if(t.id==="euribor"||t.id==="cuota")return {sub:"euríbor de cada diciembre",ley:[[css("--anil"),"Euríbor de diciembre"],[css("--albero"),"Último dato"]],dibuja:function(b){var d=D.euribor.diciembres.concat([[String(new Date().getFullYear())+" (" +E[E.length-1][0]+")",eu1]]);barras(b,d,{aria:"Euríbor a largo plazo",h:220,dec:1,color:function(x,k){return k===d.length-1?css("--albero"):css("--anil");},tipFmt:function(v){return fmt(v,3)+" %";}});}};
   if(t.id==="paro")return {sub:"parados cada mes de octubre",ley:[[css("--anil"),"Parados en octubre"]],dibuja:function(b){barras(b,D.paro.octubres.map(function(r){return [r[0],r[1]/1e6];}),{aria:"Paro en octubre",h:220,dec:1,color:function(){return css("--anil");},tipFmt:function(v){return fmt(v,2)+" millones";}});}};
   if(t.id==="pension"||t.id==="smi"||t.id==="salario")return {sub:"2018 = 100, frente a los precios",ley:null,dibuja:function(b){var ser=[{k:1,color:css("--sube"),name:"Precios (IPC)",ancho:3.5},{k:t.id==="pension"?2:t.id==="smi"?3:4,color:css("--anil"),name:t.id==="pension"?"Pensión":t.id==="smi"?"Salario mínimo":"Salario medio"}];lineas(b,datosCarrera,ser,{aria:"Frente a los precios desde 2018",h:240,dec:0,lastFmt:function(v){return fmt(v,0);},tipFmt:function(v){return fmt(v,1);}});}};

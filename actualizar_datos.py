@@ -127,26 +127,30 @@ def actualizar_luz(d):
 
 
 def actualizar_carburantes(d):
-    base = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+    # El Ministerio movió el servicio a energia.serviciosmin.gob.es en diciembre de 2026; se prueba también el antiguo.
+    RUTA = "ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+    HOSTS = ["https://energia.serviciosmin.gob.es/", "https://sedeaplicaciones.minetur.gob.es/"]
     def media(lista, campo):
         v = [float(e[campo].replace(",", ".")) for e in lista if e.get(campo)]
         return round(sum(v) / len(v), 3)
     fuente = {"nombre": "Geoportal de Hidrocarburos (Ministerio)", "url": "https://geoportalgasolineras.es/"}
-    try:
-        j = json.loads(get(base, timeout=180))
-        g, di = media(j["ListaEESSPrecio"], "Precio Gasolina 95 E5"), media(j["ListaEESSPrecio"], "Precio Gasoleo A")
-    except Exception as e1:
+    g = di = None
+    e1 = None
+    for host in HOSTS:
         try:
-            # consultas más ligeras, producto a producto (1 = gasolina 95 E5, 4 = gasóleo A)
-            g = media(json.loads(get(base + "FiltroProducto/1", timeout=120))["ListaEESSPrecio"], "PrecioProducto")
-            di = media(json.loads(get(base + "FiltroProducto/4", timeout=120))["ListaEESSPrecio"], "PrecioProducto")
-        except Exception:
-            # último recurso: precios de España del Boletín Petrolero de la UE (semanal)
-            B = d.get("_boletin_es")
-            if not B or B["fecha"] <= d["carburantes"].get("fecha", ""):
-                raise e1
-            g, di = B["gasolina"], B["diesel"]
-            fuente = {"nombre": "Boletín Petrolero de la UE (el Ministerio no respondía)", "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"}
+            g = media(json.loads(get(host + RUTA + "FiltroProducto/1", timeout=120, intentos=2))["ListaEESSPrecio"], "PrecioProducto")
+            di = media(json.loads(get(host + RUTA + "FiltroProducto/4", timeout=120, intentos=2))["ListaEESSPrecio"], "PrecioProducto")
+            break
+        except Exception as e:
+            e1 = e
+            g = di = None
+    if g is None:
+        # último recurso: precios de España del Boletín Petrolero de la UE (semanal)
+        B = d.get("_boletin_es")
+        if not B or B["fecha"] <= d["carburantes"].get("fecha", ""):
+            raise e1
+        g, di = B["gasolina"], B["diesel"]
+        fuente = {"nombre": "Boletín Petrolero de la UE (el Ministerio no respondía)", "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"}
     C = d["carburantes"]
     etiqueta = f"{HOY.day} {MESES[HOY.month - 1]}"
     ultima = C["serie"][-1]
