@@ -1,14 +1,17 @@
-# Diagnóstico 12: contenido del Boletín Petrolero (precios con impuestos).
-import re, urllib.request, subprocess
-subprocess.run(["pip", "install", "-q", "openpyxl"], check=True)
-import openpyxl, io
-u = "https://energy.ec.europa.eu/document/download/264c2d0f-f161-4ea3-a777-78faae59bea0_en"
-r = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (compatible; comoestalavida/1.0)"})
-b = urllib.request.urlopen(r, timeout=90).read(); print("OB", len(b), b[:2])
-wb = openpyxl.load_workbook(io.BytesIO(b), read_only=True, data_only=True)
-for ws in wb.worksheets:
-    print("HOJA", ws.title)
-    for i, row in enumerate(ws.iter_rows(values_only=True)):
-        if i < 6 or (row and any(isinstance(c, str) and any(k in c for k in ["Spain", "Espa", "EUR", "EU ", "Weighted", "average"]) for c in row if c)):
-            print("FILA", i, row[:10])
-        if i > 50: break
+# Diagnóstico 13: ¿responde el servicio de carburantes del Ministerio? Alternativas.
+import urllib.request, json, ssl
+def prueba(u, data=None, ctype=None):
+    try:
+        h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36", "Accept": "application/json, */*"}
+        if ctype: h["Content-Type"] = ctype
+        r = urllib.request.urlopen(urllib.request.Request(u, data=data, headers=h), timeout=90)
+        b = r.read(); print("OK", r.status, u, len(b), b[:300])
+    except urllib.error.HTTPError as e:
+        print("HTTP", e.code, u, dict(e.headers).get("Server"), e.read()[:300])
+    except Exception as e:
+        print("ERR", u, e)
+B = "ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+for host in ["https://sedeaplicaciones.minetur.gob.es/", "http://sedeaplicaciones.minetur.gob.es/", "https://energia.serviciosmin.gob.es/"]:
+    prueba(host + B + "FiltroProducto/1")
+prueba("https://geoportalgasolineras.es/geoportal-instalaciones/")
+prueba("https://geoportalgasolineras.es/geoportal/rest/busquedaEstaciones", json.dumps({"tipoEstacion": "EESS", "idProvincia": "28", "idProducto": 1}).encode(), "application/json")
