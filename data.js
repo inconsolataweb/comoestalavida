@@ -696,10 +696,10 @@ window.CELV = {
     "hace_un_anio": 0.939
   },
   "alquiler": {
-    "fecha": "2026-10-31",
-    "actualizado": "2026-11-03",
-    "valor": 15.1,
-    "interanual": 5.6,
+    "fecha": "2026-11-30",
+    "actualizado": "2026-12-07",
+    "valor": 15.2,
+    "interanual": 6.0,
     "serie": [
       [
         "ene",
@@ -712,11 +712,15 @@ window.CELV = {
       [
         "oct",
         15.1
+      ],
+      [
+        "nov",
+        15.2
       ]
     ],
     "fuente": {
-      "nombre": "idealista, vía ESdiario",
-      "url": "https://www.esdiario.com/economia/261103/201953/precio-alquiler-sigue-imparable-sube-5-6-interanual-octubre.html"
+      "nombre": "idealista, vía Qué!",
+      "url": "https://www.que.es/2026/12/02/precio-alquiler-noviembre-espana/"
     }
   },
   "vivienda": {
