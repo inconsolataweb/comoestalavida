@@ -724,10 +724,10 @@ window.CELV = {
     }
   },
   "vivienda": {
-    "fecha": "2026-09-30",
-    "actualizado": "2026-10-01",
-    "valor": 2930,
-    "interanual": 11.8,
+    "fecha": "2026-11-30",
+    "actualizado": "2026-12-08",
+    "valor": 2981,
+    "interanual": 10.4,
     "serie": [
       [
         "oct 25",
@@ -756,11 +756,19 @@ window.CELV = {
       [
         "sep",
         2930
+      ],
+      [
+        "oct",
+        2955
+      ],
+      [
+        "nov",
+        2981
       ]
     ],
     "fuente": {
-      "nombre": "idealista, vía ESdiario",
-      "url": "https://www.esdiario.com/economia/261002/199286/falta-construccion-precio-vivienda-usada-suba-12.html"
+      "nombre": "idealista, vía Europa Press (Forbes)",
+      "url": "https://forbes.es/?p=1079153"
     }
   },
   "smi": {
