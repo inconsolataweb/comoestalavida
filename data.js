@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-12-09T05:19:06+01:00",
+  "generado": "2026-12-09T19:57:55+01:00",
   "luz": {
     "fecha": "2026-12-09",
     "actualizado": "2026-12-09",
@@ -404,9 +404,9 @@ window.CELV = {
       "url": "https://geoportalgasolineras.es/"
     },
     "europa": {
-      "fecha": "2026-11-30",
-      "diesel": 1.955,
-      "gasolina": 1.745,
+      "fecha": "2026-12-07",
+      "diesel": 1.948,
+      "gasolina": 1.754,
       "fuente": {
         "nombre": "Boletín Petrolero de la Comisión Europea (media ponderada UE-27)",
         "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"
@@ -659,9 +659,9 @@ window.CELV = {
     }
   },
   "gasoleo_c": {
-    "fecha": "2026-11-30",
-    "actualizado": "2026-12-03",
-    "valor": 1.313,
+    "fecha": "2026-12-07",
+    "actualizado": "2026-12-09",
+    "valor": 1.272,
     "junio": 1.375,
     "fuente": {
       "nombre": "Boletín Petrolero de la Comisión Europea (con impuestos)",
@@ -691,6 +691,10 @@ window.CELV = {
       [
         "30 nov",
         1.313
+      ],
+      [
+        "7 dic",
+        1.272
       ]
     ],
     "hace_un_anio": 0.939
