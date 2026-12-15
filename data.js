@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-12-15T07:53:20+01:00",
+  "generado": "2026-12-15T12:04:24+01:00",
   "luz": {
     "fecha": "2026-12-15",
     "actualizado": "2026-12-15",
@@ -608,7 +608,7 @@ window.CELV = {
   },
   "ipc": {
     "fecha": "2026-11-28",
-    "actualizado": "2026-11-27",
+    "actualizado": "2026-12-15",
     "provisional": false,
     "serie": [
       [
@@ -648,7 +648,7 @@ window.CELV = {
       ],
       [
         "nov",
-        4.1,
+        4.0,
         2.6
       ]
     ],
@@ -1934,93 +1934,93 @@ window.CELV = {
     }
   },
   "rubricas": {
-    "fecha": "2026-10-28",
-    "actualizado": "2026-11-13",
-    "mes": "octubre 2026",
+    "fecha": "2026-11-28",
+    "actualizado": "2026-12-15",
+    "mes": "noviembre 2026",
     "items": [
       [
         "filete",
         "Carne de vacuno",
-        5.6,
-        0.4
+        3.9,
+        0.2
       ],
       [
         "chuleta",
         "Carne de cordero",
-        7.0,
-        1.2
+        8.6,
+        2.2
       ],
       [
         "jamon",
         "Carne de cerdo",
-        -1.8,
-        -0.1
+        -1.6,
+        0.1
       ],
       [
         "muslo",
         "Carne de pollo",
-        1.6,
-        0.4
+        1.4,
+        0.2
       ],
       [
         "pescado",
         "Pescado fresco y congelado",
-        4.8,
-        1.1
+        5.8,
+        0.9
       ],
       [
         "gamba",
         "Marisco y conservas de pescado",
-        2.8,
-        0.1
+        2.2,
+        -0.3
       ],
       [
         "huevos",
         "Huevos",
-        7.1,
-        0.2
+        0.2,
+        -0.1
       ],
       [
         "leche",
         "Leche",
-        -1.0,
-        -0.1
+        -1.2,
+        0.0
       ],
       [
         "queso",
         "Lácteos",
-        0.3,
-        0.4
+        0.1,
+        0.0
       ],
       [
         "manzana",
         "Fruta fresca",
-        9.0,
-        11.4
+        8.7,
+        -0.5
       ],
       [
         "lechuga",
         "Verduras y legumbres frescas",
-        12.4,
-        2.1
+        12.3,
+        -1.2
       ],
       [
         "pan",
         "Pan",
-        1.1,
-        0.2
+        1.0,
+        0.0
       ],
       [
         "cafe",
         "Café, cacao e infusiones",
-        -3.1,
-        0.7
+        -3.2,
+        -0.5
       ],
       [
         "azucar",
         "Azúcar",
-        -4.3,
-        -0.4
+        -3.4,
+        0.8
       ]
     ],
     "fuente": {
@@ -2029,15 +2029,11 @@ window.CELV = {
     }
   },
   "seguro_coche": {
-    "fecha": "2026-10-28",
-    "actualizado": "2026-11-30",
+    "fecha": "2026-11-28",
+    "actualizado": "2026-12-15",
     "valor": 4.5,
     "anterior": 4.5,
     "serie": [
-      [
-        "jul",
-        4.5
-      ],
       [
         "ago",
         4.5
@@ -2048,6 +2044,10 @@ window.CELV = {
       ],
       [
         "oct",
+        4.5
+      ],
+      [
+        "nov",
         4.5
       ]
     ],
@@ -2143,10 +2143,6 @@ window.CELV = {
         4.6,
         [
           [
-            "oct 25",
-            2.2
-          ],
-          [
             "nov 25",
             2.2
           ],
@@ -2193,6 +2189,10 @@ window.CELV = {
           [
             "oct 26",
             4.6
+          ],
+          [
+            "nov 26",
+            4.6
           ]
         ]
       ],
@@ -2201,10 +2201,6 @@ window.CELV = {
         "Recogida de basuras",
         11.2,
         [
-          [
-            "oct 25",
-            30.3
-          ],
           [
             "nov 25",
             30.3
@@ -2252,18 +2248,18 @@ window.CELV = {
           [
             "oct 26",
             11.2
+          ],
+          [
+            "nov 26",
+            11.2
           ]
         ]
       ],
       [
         "casa",
         "Gastos de comunidad",
-        3.3,
+        3.4,
         [
-          [
-            "oct 25",
-            2.6
-          ],
           [
             "nov 25",
             2.5
@@ -2311,6 +2307,10 @@ window.CELV = {
           [
             "oct 26",
             3.3
+          ],
+          [
+            "nov 26",
+            3.4
           ]
         ]
       ],
@@ -2319,10 +2319,6 @@ window.CELV = {
         "Teléfono e internet",
         3.1,
         [
-          [
-            "oct 25",
-            2.5
-          ],
           [
             "nov 25",
             2.5
@@ -2370,6 +2366,10 @@ window.CELV = {
           [
             "oct 26",
             3.1
+          ],
+          [
+            "nov 26",
+            3.1
           ]
         ]
       ],
@@ -2378,10 +2378,6 @@ window.CELV = {
         "Autobús y metro",
         0.8,
         [
-          [
-            "oct 25",
-            26.7
-          ],
           [
             "nov 25",
             26.7
@@ -2429,18 +2425,18 @@ window.CELV = {
           [
             "oct 26",
             0.8
+          ],
+          [
+            "nov 26",
+            0.8
           ]
         ]
       ],
       [
         "tren",
         "Tren",
-        -11.1,
+        -18.9,
         [
-          [
-            "oct 25",
-            17.9
-          ],
           [
             "nov 25",
             10.6
@@ -2488,6 +2484,10 @@ window.CELV = {
           [
             "oct 26",
             -11.1
+          ],
+          [
+            "nov 26",
+            -18.9
           ]
         ]
       ],
@@ -2496,10 +2496,6 @@ window.CELV = {
         "Seguro de salud",
         8.9,
         [
-          [
-            "oct 25",
-            10.4
-          ],
           [
             "nov 25",
             10.4
@@ -2547,18 +2543,18 @@ window.CELV = {
           [
             "oct 26",
             8.9
+          ],
+          [
+            "nov 26",
+            8.9
           ]
         ]
       ],
       [
         "llave",
         "Alquileres (IPC)",
-        2.7,
+        2.6,
         [
-          [
-            "oct 25",
-            2.4
-          ],
           [
             "nov 25",
             2.4
@@ -2606,12 +2602,16 @@ window.CELV = {
           [
             "oct 26",
             2.7
+          ],
+          [
+            "nov 26",
+            2.6
           ]
         ]
       ]
     ],
-    "fecha": "2026-10-28",
-    "actualizado": "2026-11-13",
+    "fecha": "2026-11-28",
+    "actualizado": "2026-12-15",
     "fuente": {
       "nombre": "INE, IPC por subclases",
       "url": "https://www.ine.es/"
