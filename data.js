@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-12-15T12:04:24+01:00",
+  "generado": "2026-12-15T15:53:22+01:00",
   "luz": {
     "fecha": "2026-12-15",
     "actualizado": "2026-12-15",
