@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-12-16T10:03:58+01:00",
+  "generado": "2026-12-16T17:03:33+01:00",
   "luz": {
     "fecha": "2026-12-16",
     "actualizado": "2026-12-16",
@@ -340,8 +340,8 @@ window.CELV = {
     }
   },
   "carburantes": {
-    "fecha": "2026-12-09",
-    "actualizado": "2026-12-09",
+    "fecha": "2026-12-14",
+    "actualizado": "2026-12-16",
     "serie": [
       [
         "6 jul",
@@ -392,6 +392,11 @@ window.CELV = {
         "9 dic",
         1.46,
         1.686
+      ],
+      [
+        "16 dic",
+        1.445,
+        1.66
       ]
     ],
     "hace_un_anio": {
@@ -400,13 +405,13 @@ window.CELV = {
       "diesel": 1.43
     },
     "fuente": {
-      "nombre": "Geoportal de Hidrocarburos (Ministerio)",
-      "url": "https://geoportalgasolineras.es/"
+      "nombre": "Boletín Petrolero de la UE (el Ministerio no respondía)",
+      "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"
     },
     "europa": {
-      "fecha": "2026-12-07",
-      "diesel": 1.948,
-      "gasolina": 1.754,
+      "fecha": "2026-12-14",
+      "diesel": 1.901,
+      "gasolina": 1.737,
       "fuente": {
         "nombre": "Boletín Petrolero de la Comisión Europea (media ponderada UE-27)",
         "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"
@@ -659,9 +664,9 @@ window.CELV = {
     }
   },
   "gasoleo_c": {
-    "fecha": "2026-12-07",
-    "actualizado": "2026-12-09",
-    "valor": 1.272,
+    "fecha": "2026-12-14",
+    "actualizado": "2026-12-16",
+    "valor": 1.235,
     "junio": 1.375,
     "fuente": {
       "nombre": "Boletín Petrolero de la Comisión Europea (con impuestos)",
@@ -695,6 +700,10 @@ window.CELV = {
       [
         "7 dic",
         1.272
+      ],
+      [
+        "14 dic",
+        1.235
       ]
     ],
     "hace_un_anio": 0.939
