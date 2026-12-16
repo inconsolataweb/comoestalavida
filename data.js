@@ -1093,11 +1093,6 @@ window.CELV = {
       "texto": "Red Eléctrica publica el precio de la luz de mañana hora a hora."
     },
     {
-      "fecha": "2026-12-15",
-      "titulo": "Martes 15 de diciembre",
-      "texto": "El INE confirma el IPC de noviembre (el adelanto fue del 4,1 %). Con él queda cerrada la subida de las pensiones para 2027."
-    },
-    {
       "fecha": "2026-12-17",
       "titulo": "17 de diciembre",
       "texto": "Reunión del BCE. Los mercados dan por probable otra subida de tipos, y con ella el euríbor."
