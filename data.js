@@ -1122,6 +1122,11 @@ window.CELV = {
       "texto": "Próxima revisión de la bombona de butano, que ahora está en el tope de 19,55 €."
     },
     {
+      "fecha": "2027-02-04",
+      "titulo": "Jueves 4 de febrero de 2027",
+      "texto": "Primera reunión del año del Banco Central Europeo: decide los tipos de interés (14:15)."
+    },
+    {
       "fecha": "2027-06-30",
       "titulo": "30 de junio de 2027",
       "texto": "Hasta esa fecha la bombona de butano no puede pasar de 19,55 €."
