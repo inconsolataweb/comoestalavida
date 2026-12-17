@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-12-17T02:09:01+01:00",
+  "generado": "2026-12-17T12:41:20+01:00",
   "luz": {
     "fecha": "2026-12-17",
     "actualizado": "2026-12-17",
@@ -419,13 +419,9 @@ window.CELV = {
     }
   },
   "brent": {
-    "fecha": "2026-12-15",
-    "actualizado": "2026-12-16",
+    "fecha": "2026-12-16",
+    "actualizado": "2026-12-17",
     "serie": [
-      [
-        "30 nov",
-        88.03
-      ],
       [
         "1 dic",
         91.82
@@ -469,6 +465,10 @@ window.CELV = {
       [
         "15 dic",
         83.17
+      ],
+      [
+        "16 dic",
+        86.18
       ]
     ],
     "fuente": {
@@ -2102,10 +2102,10 @@ window.CELV = {
     "zona": "España"
   },
   "salario_medio": {
-    "fecha": "2026-06-30",
-    "actualizado": "2026-11-30",
-    "valor": 2512.68,
-    "interanual": 4.0,
+    "fecha": "2026-09-30",
+    "actualizado": "2026-12-17",
+    "valor": 2345.02,
+    "interanual": 3.4,
     "ees_anual": 29540.26,
     "ees_anio": 2024,
     "ees_mediana": 24497.17,
@@ -2140,8 +2140,8 @@ window.CELV = {
       ]
     ],
     "fuente": {
-      "nombre": "INE: Encuesta Trimestral de Coste Laboral (2.º trimestre de 2026) y Encuesta Anual de Estructura Salarial",
-      "url": "https://www.ine.es/dyngs/Prensa/ETCL2T26.htm"
+      "nombre": "INE: Encuesta Trimestral de Coste Laboral (3.º trimestre de 2026) y Encuesta Anual de Estructura Salarial",
+      "url": "https://www.ine.es/dyngs/INEbase/es/operacion.htm?c=Estadistica_C&cid=1254736045053&menu=ultiDatos&idp=1254735976596"
     }
   },
   "servicios": {
