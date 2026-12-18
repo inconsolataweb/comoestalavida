@@ -1102,11 +1102,6 @@ window.CELV = {
       "texto": "Red Eléctrica publica el precio de la luz de mañana hora a hora."
     },
     {
-      "fecha": "2026-12-17",
-      "titulo": "17 de diciembre",
-      "texto": "Reunión del BCE. Los mercados dan por probable otra subida de tipos, y con ella el euríbor."
-    },
-    {
       "fecha": "2026-12-30",
       "titulo": "Miércoles 30 de diciembre",
       "texto": "El INE da el adelanto del IPC de diciembre: la inflación con la que cerramos el año."
@@ -1680,7 +1675,7 @@ window.CELV = {
     "valor": 2.75,
     "anterior": 2.5,
     "hace_un_anio": 2.0,
-    "proxima": "2026-12-17",
+    "proxima": "2027-02-04",
     "serie": [
       [
         "jun 25",
