@@ -48,6 +48,7 @@ def _ctx_tls12():
 def get(url, timeout=60, intentos=4, ua="Mozilla/5.0 (compatible; comoestalavida/1.0)"):
     """Descarga con reintentos: el BCE y el INE a veces dan 504 al primer intento."""
     import time
+    url = urllib.parse.quote(url, safe=":/?&=%#+,;@-._~!$'()*[]")   # direcciones con tildes
     for i in range(intentos):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "application/json, text/csv, */*"})
