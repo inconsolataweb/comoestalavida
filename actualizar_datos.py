@@ -327,15 +327,18 @@ def actualizar_pension(d):
             continue
         for u in re.findall(r'href="(https://revista\.seg-social\.es/-/[^"?#]+)', h):
             ul = urllib.parse.unquote(u).lower()
-            if ("pension-media" in ul or "nomina-pensiones" in ul or "pensión-media" in ul) and u not in enlaces:
+            if ("pension" in ul or "pensión" in ul) and "revaloriz" not in ul and "subir" not in ul and u not in enlaces:
                 enlaces.append(u)
     P = d["pension"]
-    for url in enlaces[:6]:
+    mejor = None
+    leidas = 0
+    for url in enlaces[:10]:
         t = re.sub(r"<[^>]+>", " ", get(url, timeout=60).decode("utf-8", "replace"))
         t = re.sub(r"\s+", " ", t).replace("&nbsp;", " ")
         jub = re.search(r"pensi[oó]n media de jubilaci[oó]n[^.]{0,120}?([\d\.]+,\d{1,2}) euros", t, re.I)
         sis = re.search(r"pensi[oó]n media del sistema[^.]{0,120}?([\d\.]+,\d{1,2}) euros", t, re.I)
-        mes = re.search(r"en (" + "|".join(MESES_LARGOS) + r")(?: de (20\d\d))?", (sis or jub).string[(sis or jub).start():(sis or jub).start() + 300], re.I) if (sis or jub) else None
+        mes = (re.search(r"n[oó]mina de (" + "|".join(MESES_LARGOS) + r")(?: de (20\d\d))?", t, re.I)
+               or (re.search(r"en (" + "|".join(MESES_LARGOS) + r")(?: de (20\d\d))?", (sis or jub).string[(sis or jub).start():(sis or jub).start() + 300], re.I) if (sis or jub) else None))
         ia = re.search(r"pensi[oó]n media de jubilaci[oó]n[^%]{0,160}?un ([\d,]+) ?% m[aá]s", t, re.I)
         mu = re.search(r"(" + "|".join(MESES_LARGOS) + r")-(20\d\d)", urllib.parse.unquote(url).lower())
         if not (jub and (mes or mu)):
@@ -346,18 +349,22 @@ def actualizar_pension(d):
             m = MESES_LARGOS.index(mes.group(1).lower()) + 1
             a = int(mes.group(2)) if mes.group(2) else (HOY.year - 1 if m > HOY.month else HOY.year)
         fecha = f"{a}-{m:02d}-25"
-        if fecha <= P.get("fecha", ""):
-            return
         v = _eur(jub.group(1))
         if not (900 < v < 3000):
             continue
-        P.update(fecha=fecha, actualizado=HOY.isoformat(), valor=v, fuente={"nombre": "Seguridad Social", "url": url})
-        if sis:
-            P["media_sistema"] = _eur(sis.group(1))
-        if ia:
-            P["hace_un_anio"] = round(v / (1 + _eur(ia.group(1)) / 100), 1)
+        leidas += 1
+        if mejor is None or fecha > mejor[0]:
+            mejor = (fecha, v, sis, ia, url)
+    if not leidas:
+        raise RuntimeError("no he encontrado la nota de pensiones")
+    fecha, v, sis, ia, url = mejor
+    if fecha <= P.get("fecha", ""):
         return
-    raise RuntimeError("no he encontrado la nota de pensiones")
+    P.update(fecha=fecha, actualizado=HOY.isoformat(), valor=v, fuente={"nombre": "Seguridad Social", "url": url})
+    if sis:
+        P["media_sistema"] = _eur(sis.group(1))
+    if ia:
+        P["hace_un_anio"] = round(v / (1 + _eur(ia.group(1)) / 100), 1)
 
 
 # ---------------------------------------------------------------------------------------------
