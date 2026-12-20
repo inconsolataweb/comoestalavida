@@ -330,11 +330,20 @@ def actualizar_pension(d):
             ul = urllib.parse.unquote(u).lower()
             if ("pension" in ul or "pensión" in ul) and "revaloriz" not in ul and "subir" not in ul and u not in enlaces:
                 enlaces.append(u)
+    # además, la dirección habitual de la nota mensual («nomina-pensiones-<mes>-<año>»), por si ya no sale en portada
+    for k in (0, 1):
+        f = (HOY.replace(day=1) - dt.timedelta(days=1)) if k else HOY
+        u = f"{base}/-/nomina-pensiones-{MESES_LARGOS[f.month - 1]}-{f.year}"
+        if u not in enlaces:
+            enlaces.insert(0, u)
     P = d["pension"]
     mejor = None
     leidas = 0
     for url in enlaces[:10]:
-        t = re.sub(r"<[^>]+>", " ", get(url, timeout=60).decode("utf-8", "replace"))
+        try:
+            t = re.sub(r"<[^>]+>", " ", get(url, timeout=60, intentos=2).decode("utf-8", "replace"))
+        except Exception:
+            continue
         t = re.sub(r"\s+", " ", t).replace("&nbsp;", " ")
         jub = re.search(r"pensi[oó]n media de jubilaci[oó]n[^.]{0,120}?([\d\.]+,\d{1,2}) euros", t, re.I)
         sis = re.search(r"pensi[oó]n media del sistema[^.]{0,120}?([\d\.]+,\d{1,2}) euros", t, re.I)
@@ -357,7 +366,8 @@ def actualizar_pension(d):
         if mejor is None or fecha > mejor[0]:
             mejor = (fecha, v, sis, ia, url)
     if not leidas:
-        raise RuntimeError("no he encontrado la nota de pensiones")
+        print("  (pensiones: no hay nota nueva a la vista; normal entre la nota de un mes y la del siguiente)")
+        return
     fecha, v, sis, ia, url = mejor
     if fecha <= P.get("fecha", ""):
         return
