@@ -333,9 +333,10 @@ def actualizar_pension(d):
     # además, la dirección habitual de la nota mensual («nomina-pensiones-<mes>-<año>»), por si ya no sale en portada
     for k in (0, 1):
         f = (HOY.replace(day=1) - dt.timedelta(days=1)) if k else HOY
-        u = f"{base}/-/nomina-pensiones-{MESES_LARGOS[f.month - 1]}-{f.year}"
-        if u not in enlaces:
-            enlaces.insert(0, u)
+        for pre in ("nomina-pensiones", "pensiones"):
+            u = f"{base}/-/{pre}-{MESES_LARGOS[f.month - 1]}-{f.year}"
+            if u not in enlaces:
+                enlaces.insert(0, u)
     P = d["pension"]
     mejor = None
     leidas = 0
