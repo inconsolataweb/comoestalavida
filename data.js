@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-12-30T18:35:02+01:00",
+  "generado": "2026-12-30T21:32:28+01:00",
   "luz": {
     "fecha": "2026-12-30",
     "actualizado": "2026-12-30",
@@ -340,14 +340,9 @@ window.CELV = {
     }
   },
   "carburantes": {
-    "fecha": "2026-12-21",
-    "actualizado": "2026-12-23",
+    "fecha": "2026-12-28",
+    "actualizado": "2026-12-30",
     "serie": [
-      [
-        "6 jul",
-        1.518,
-        1.535
-      ],
       [
         "20 jul",
         1.582,
@@ -402,6 +397,11 @@ window.CELV = {
         "23 dic",
         1.428,
         1.606
+      ],
+      [
+        "30 dic",
+        1.429,
+        1.596
       ]
     ],
     "hace_un_anio": {
@@ -414,9 +414,9 @@ window.CELV = {
       "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"
     },
     "europa": {
-      "fecha": "2026-12-21",
-      "diesel": 1.876,
-      "gasolina": 1.732,
+      "fecha": "2026-12-28",
+      "diesel": 1.878,
+      "gasolina": 1.735,
       "fuente": {
         "nombre": "Boletín Petrolero de la Comisión Europea (media ponderada UE-27)",
         "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"
@@ -669,9 +669,9 @@ window.CELV = {
     }
   },
   "gasoleo_c": {
-    "fecha": "2026-12-21",
-    "actualizado": "2026-12-23",
-    "valor": 1.188,
+    "fecha": "2026-12-28",
+    "actualizado": "2026-12-30",
+    "valor": 1.221,
     "junio": 1.375,
     "fuente": {
       "nombre": "Boletín Petrolero de la Comisión Europea (con impuestos)",
@@ -713,6 +713,10 @@ window.CELV = {
       [
         "21 dic",
         1.188
+      ],
+      [
+        "28 dic",
+        1.221
       ]
     ],
     "hace_un_anio": 0.939
