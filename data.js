@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2026-12-30T02:02:32+01:00",
+  "generado": "2026-12-30T13:48:36+01:00",
   "luz": {
     "fecha": "2026-12-30",
     "actualizado": "2026-12-30",
@@ -424,13 +424,9 @@ window.CELV = {
     }
   },
   "brent": {
-    "fecha": "2026-12-28",
-    "actualizado": "2026-12-29",
+    "fecha": "2026-12-29",
+    "actualizado": "2026-12-30",
     "serie": [
-      [
-        "10 dic",
-        89.53
-      ],
       [
         "11 dic",
         82.74
@@ -474,6 +470,10 @@ window.CELV = {
       [
         "28 dic",
         88.02
+      ],
+      [
+        "29 dic",
+        89.37
       ]
     ],
     "fuente": {
@@ -617,15 +617,10 @@ window.CELV = {
     ]
   },
   "ipc": {
-    "fecha": "2026-11-28",
-    "actualizado": "2026-12-15",
+    "fecha": "2026-12-28",
+    "actualizado": "2026-12-30",
     "provisional": false,
     "serie": [
-      [
-        "abr",
-        3.2,
-        2.8
-      ],
       [
         "may",
         3.2,
@@ -660,9 +655,14 @@ window.CELV = {
         "nov",
         4.0,
         2.6
+      ],
+      [
+        "dic",
+        3.5,
+        2.6
       ]
     ],
-    "hace_un_anio": 3.0,
+    "hace_un_anio": 2.9,
     "fuente": {
       "nombre": "INE",
       "url": "https://www.ine.es/"
