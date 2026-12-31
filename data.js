@@ -1115,11 +1115,6 @@ window.CELV = {
       "texto": "Red Eléctrica publica el precio de la luz de mañana hora a hora."
     },
     {
-      "fecha": "2026-12-30",
-      "titulo": "Miércoles 30 de diciembre",
-      "texto": "El INE da el adelanto del IPC de diciembre: la inflación con la que cerramos el año."
-    },
-    {
       "fecha": "2027-01-01",
       "titulo": "1 de enero de 2027",
       "texto": "Nueva revisión de la tarifa regulada del gas, con la materia prima limitada al 15 %."
