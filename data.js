@@ -1053,18 +1053,19 @@ window.CELV = {
     }
   },
   "gas_tur": {
-    "fecha": "2026-10-01",
-    "actualizado": "2026-10-01",
+    "fecha": "2027-01-01",
+    "actualizado": "2027-01-01",
     "tarifa": "TUR2 (de 5.000 a 15.000 kWh al año, hogares con calefacción)",
-    "variable": 5.042762,
-    "fijo": 8.17,
+    "variable": 5.582347,
+    "fijo": 8.15,
     "variable_julio": 4.119908,
     "fijo_julio": 8.11,
-    "variable_hace_un_anio": 4.29,
+    "variable_hace_un_anio": 4.049688,
     "tur1": {
-      "variable": 5.25259,
-      "fijo": 3.83,
-      "variable_julio": 4.329798
+      "variable": 5.792174,
+      "fijo": 3.82,
+      "variable_julio": 4.329798,
+      "variable_anterior": 5.25259
     },
     "serie": [
       [
@@ -1088,36 +1089,46 @@ window.CELV = {
         4.29
       ],
       [
+        "ene 26",
+        4.05
+      ],
+      [
+        "abr 26",
+        3.61
+      ],
+      [
         "jul 26",
         4.12
       ],
       [
         "oct 26",
         5.04
+      ],
+      [
+        "ene 27",
+        5.58
       ]
     ],
     "recibo_mes": {
       "kwh_anio": 9000,
       "julio": 49.09,
-      "octubre": 58.61
+      "octubre": 58.61,
+      "ahora": 63.48
     },
     "subida_oct": 22.4,
-    "proxima": "2027-01-01",
+    "proxima": "2027-04-01",
     "fuente": {
-      "nombre": "BOE (Resolución de la DG de Política Energética) · Selectra · Papernest",
-      "url": "https://www.boe.es/"
-    }
+      "nombre": "BOE (Resolución de 23 de diciembre de 2026, DG de Política Energética y Minas)",
+      "url": "https://boe.es/boe/dias/2026/12/30/pdfs/BOE-A-2026-27477.pdf"
+    },
+    "variable_anterior": 5.042762,
+    "subida_ene": 10.7
   },
   "agenda": [
     {
       "fecha": "cada día",
       "titulo": "Hacia las 20:15",
       "texto": "Red Eléctrica publica el precio de la luz de mañana hora a hora."
-    },
-    {
-      "fecha": "2027-01-01",
-      "titulo": "1 de enero de 2027",
-      "texto": "Nueva revisión de la tarifa regulada del gas, con la materia prima limitada al 15 %."
     },
     {
       "fecha": "2027-01-19",
@@ -1128,6 +1139,11 @@ window.CELV = {
       "fecha": "2027-02-04",
       "titulo": "Jueves 4 de febrero de 2027",
       "texto": "Primera reunión del año del Banco Central Europeo: decide los tipos de interés (14:15)."
+    },
+    {
+      "fecha": "2027-04-01",
+      "titulo": "1 de abril de 2027",
+      "texto": "Siguiente revisión de la tarifa regulada del gas. En enero subió un 10,7 % (TUR2) y queda una deuda de 1,7 céntimos por kWh que se irá cobrando."
     },
     {
       "fecha": "2027-06-30",
@@ -1720,10 +1736,10 @@ window.CELV = {
     }
   },
   "sello": {
-    "fecha": "2026-01-01",
-    "actualizado": "2026-01-01",
-    "valor": 0.96,
-    "anterior": 0.89,
+    "fecha": "2027-01-01",
+    "actualizado": "2027-01-01",
+    "valor": 1.03,
+    "anterior": 0.96,
     "serie": [
       [
         "2011",
@@ -1752,11 +1768,15 @@ window.CELV = {
       [
         "2026",
         0.96
+      ],
+      [
+        "2027",
+        1.03
       ]
     ],
     "fuente": {
-      "nombre": "Correos, vía Forbes",
-      "url": "https://forbes.es/?p=849986"
+      "nombre": "Correos, vía Demócrata",
+      "url": "https://www.democrata.es/economia/correos-elevara-en-2027-un-7-29-el-sello-nacional-y-un-5-62-el-paquete-azul/"
     }
   },
   "recibo": {
@@ -1907,6 +1927,10 @@ window.CELV = {
       [
         2025,
         2.7
+      ],
+      [
+        2026,
+        3.5
       ]
     ],
     "pension_reval": [
@@ -1941,9 +1965,13 @@ window.CELV = {
       [
         2026,
         2.7
+      ],
+      [
+        2027,
+        3.5
       ]
     ],
-    "nota": "IPC: media anual del INE (2025, media diciembre 2024-noviembre 2025); 2026, última tasa interanual. Pensiones: revalorización general de las contributivas. Salario mínimo: cuantía de cada año.",
+    "nota": "IPC: media anual del INE (media de diciembre del año anterior a noviembre); el año en curso, última tasa interanual. Pensiones: revalorización general de las contributivas (2027: +3,5 %). Salario mínimo: cuantía de cada año.",
     "fuente": {
       "nombre": "INE, Seguridad Social (La Moncloa) y BOE",
       "url": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/inclusion/Paginas/2025/121225-revalorizacion-pensiones.aspx"

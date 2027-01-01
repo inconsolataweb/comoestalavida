@@ -44,7 +44,7 @@ function horaGen(){try{return new Date(D.generado).toLocaleTimeString("es-ES",{h
 function badge(iso,frec){if(esHoy(iso)&&frec)return '<span class="hoy" data-tip="Actualizado hoy a las '+horaGen()+'">hoy</span>';if(esNuevo(iso,frec)){var d=dias(iso,hoyISO);return '<span class="nuevo" data-tip="Dato nuevo: llegó '+(d===0?'hoy':d===1?'ayer':'hace '+d+' días')+' ('+corto(iso)+')">nuevo dato</span>';}return "";}
 /* «Dato de hace X días» y cuándo llega el siguiente */
 function cuandoDato(iso){var d=dias(iso,hoyISO);return d<=0?"Dato de hoy":d===1?"Dato de ayer":d<45?"Dato de hace "+d+" días":"Dato de hace "+Math.round(d/30.4)+" meses";}
-var MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];function mesDe(iso,c){var m=MESL[+iso.slice(5,7)-1];return c?m.charAt(0).toUpperCase()+m.slice(1):m;}function mesAntDe(iso){return MESL[(+iso.slice(5,7)+10)%12];}function anioDe(iso){return +iso.slice(0,4);}
+var MESL=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];function mesDe(iso,c){var m=MESL[+iso.slice(5,7)-1];return c?m.charAt(0).toUpperCase()+m.slice(1):m;}function mesAntDe(iso){return MESL[(+iso.slice(5,7)+10)%12];}function anioDe(iso){return +iso.slice(0,4);}function hA(iso){var m=mesDe(iso,1);return (m.length>5?m.slice(0,3)+".":m)+" "+(anioDe(iso)-1);}function mA(iso){var m=mesAntDe(iso);return m.charAt(0).toUpperCase()+m.slice(1);}function sA(se){var r=se[se.length-2][0];return r.charAt(0).toUpperCase()+r.slice(1);}
 function mesNombre(off){var f=fecha(hoyISO);f.setDate(1);f.setMonth(f.getMonth()+off);return f.toLocaleDateString("es-ES",{month:"long"});}
 function diaMes(iso){return fecha(iso).toLocaleDateString("es-ES",{day:"numeric",month:"long"});}
 function proxButano(){var f=fecha(hoyISO);for(var k=0;k<4;k++){var m=new Date(f.getFullYear(),f.getMonth()+k,1,12);if(m.getMonth()%2!==0)continue;var c=0,dd=new Date(m);while(true){if(dd.getDay()===2){c++;if(c===3)break;}dd.setDate(dd.getDate()+1);}if(dd>=f)return dd;}return null;}
@@ -186,17 +186,17 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!velo.hidde
 var smiS=D.smi.serie;
 var tiles=[
  {id:"luz",blk:"luz",sec:"luz",ico:"luz",t:"Luz PVPC",f:L.fecha,act:L.actualizado,v:fmt(media,3),u:"€/kWh",
-  ant:{k:"Ayer",ref:fmt(L.media_ayer,3),p:pct(media,L.media_ayer)},anio:{k:"Nov. 2025",ref:fmt(L.media_hace_un_anio,3),p:pct(media,L.media_hace_un_anio)},
+  ant:{k:"Ayer",ref:fmt(L.media_ayer,3),p:pct(media,L.media_ayer)},anio:{k:hA(L.fecha),ref:fmt(L.media_hace_un_anio,3),p:pct(media,L.media_hace_un_anio)},
   sp:L.dias.map(function(d){return d[1];}),n:"Media del día, sin impuestos",
   info:"Es el precio medio del kWh en la tarifa regulada (PVPC) para hoy, solo el término de energía y sin impuestos. Lo publica Red Eléctrica cada tarde para el día siguiente. Lo de hace un año compara con la media de noviembre de 2025.",
   graf:function(b){lineas(b,L.meses,[{k:1,color:css("--anil"),name:"PVPC"}],{aria:"Media mensual del PVPC",h:260,every:2,dec:2,zero:true,lastFmt:function(v){return fmt(v,3);},tipFmt:function(v){return fmt(v,3)+" €/kWh";}});},fuente:L.fuente},
  {id:"recibo",blk:"recibo",sec:"luz",ico:"factura",t:"Recibo de la luz (usuario medio)",f:RC.fecha,act:RC.actualizado,v:fmt(RC.valor,2),u:"€/mes",
-  ant:{k:"Septiembre",ref:fmt(RC.anterior,2)+" €",p:pct(RC.valor,RC.anterior)},anio:{k:"Oct. 2025",ref:fmt(RC.hace_un_anio,2)+" €",p:pct(RC.valor,RC.hace_un_anio)},
+  ant:{k:mA(RC.fecha),ref:fmt(RC.anterior,2)+" €",p:pct(RC.valor,RC.anterior)},anio:{k:hA(RC.fecha),ref:fmt(RC.hace_un_anio,2)+" €",p:pct(RC.valor,RC.hace_un_anio)},
   sp:RC.serie.map(function(d){return d[1];}),n:"PVPC, 4,4 kW y 366 kWh, con impuestos",
   info:"Lo que paga en un mes completo un hogar normal con la tarifa regulada (PVPC): 4,4 kW de potencia y 366 kWh de consumo, con potencia, energía, alquiler del contador e impuestos. Lo calcula FACUA a partir de los precios oficiales cada mes. Es la cifra que de verdad llega a casa.",
   graf:function(b){lineas(b,RC.serie,[{k:1,color:css("--anil"),name:"Recibo"}],{aria:"Recibo de la luz del usuario medio",h:260,dec:0,zero:true,lastFmt:function(v){return eur(v,0);},tipFmt:function(v){return eur(v,2);}});},fuente:RC.fuente,nota:"Los meses de la serie no son todos consecutivos: solo se muestran los publicados con el mismo perfil."},
  {id:"horasluz",blk:"recibo",sec:"luz",ico:"nomina",t:"Horas de trabajo para pagar la luz",f:RC.fecha,act:RC.actualizado,v:fmt(hLuz(RC.valor,D.smi.valor),1),u:"horas",
-  ant:{k:"Septiembre",ref:fmt(hLuz(RC.anterior,D.smi.valor),1)+" h",p:pct(hLuz(RC.valor,D.smi.valor),hLuz(RC.anterior,D.smi.valor))},anio:{k:"Oct. 2025",ref:fmt(hLuz(RC.hace_un_anio,D.smi.anterior),1)+" h",p:pct(hLuz(RC.valor,D.smi.valor),hLuz(RC.hace_un_anio,D.smi.anterior))},
+  ant:{k:mA(RC.fecha),ref:fmt(hLuz(RC.anterior,D.smi.valor),1)+" h",p:pct(hLuz(RC.valor,D.smi.valor),hLuz(RC.anterior,D.smi.valor))},anio:{k:hA(RC.fecha),ref:fmt(hLuz(RC.hace_un_anio,D.smi.anterior),1)+" h",p:pct(hLuz(RC.valor,D.smi.valor),hLuz(RC.hace_un_anio,D.smi.anterior))},
   sp:RC.serie.map(function(d,k){return hLuz(d[1],k<2?D.smi.anterior:D.smi.valor);}),n:"Con el salario mínimo bruto",
   info:"Cuántas horas tiene que trabajar alguien que cobra el salario mínimo para pagar el recibo mensual de la luz del usuario medio. El salario mínimo de "+eur(D.smi.valor,0)+" en 14 pagas sale a unos "+eur(D.smi.valor*14/12/173.3,2)+" brutos la hora (40 horas a la semana). Junta lo que sube la luz con lo que sube el sueldo.",
   graf:function(b){lineas(b,RC.serie.map(function(d,k){return [d[0],hLuz(d[1],k<2?D.smi.anterior:D.smi.valor)];}),[{k:1,color:css("--anil"),name:"Horas"}],{aria:"Horas de salario mínimo para pagar la luz",h:240,dec:0,zero:true,lastFmt:function(v){return fmt(v,1)+" h";},tipFmt:function(v){return fmt(v,1)+" horas";}});},fuente:RC.fuente,nota:"Cálculo propio con el recibo de FACUA y el salario mínimo de cada año."},
@@ -211,7 +211,7 @@ var tiles=[
   info:"Precio medio del litro de gasóleo A (el de los coches diésel) en las gasolineras de toda España, con impuestos. Desde la guerra de Irán cuesta más que la gasolina.",
   graf:function(b){lineas(b,C.serie,[{k:1,color:css("--anil"),name:"Gasolina 95"},{k:2,color:css("--albero"),name:"Diésel"}],{aria:"Gasolina y diésel",h:260,every:2,dec:2,lastFmt:function(v){return fmt(v,2)+" €";},tipFmt:function(v){return fmt(v,3)+" €/l";}});},fuente:C.fuente},
  {id:"brent",blk:"brent",sec:"gasolinera",ico:"barril",t:"Petróleo Brent",f:D.brent.fecha,act:D.brent.actualizado,v:fmt(bl,2),u:"$/barril",
-  ant:{k:"Semana anterior",ref:fmt(bp,2),p:pct(bl,bp)},anio:{k:"Nov. 2025",ref:fmt(BR[0][1],1),p:pct(bl,BR[0][1])},
+  ant:{k:"Semana anterior",ref:fmt(bp,2),p:pct(bl,bp)},anio:{k:BR[0][0],ref:fmt(BR[0][1],1),p:pct(bl,BR[0][1])},
   sp:BR.map(function(d){return d[1];}),n:"Futuro de enero, ICE Londres",
   info:"El Brent es el petróleo de referencia en Europa. Lo que pasa con el barril llega a las gasolineras con unas semanas de retraso, y no siempre en la misma proporción.",
   graf:function(b){lineas(b,BR,[{k:1,color:css("--anil"),name:"Brent"}],{aria:"Brent",h:260,dec:0,lastFmt:function(v){return fmt(v,2)+" $";},tipFmt:function(v){return fmt(v,2)+" $";}});},fuente:D.brent.fuente},
@@ -221,12 +221,12 @@ var tiles=[
   info:"Cuánto ha subido en un año el precio medio del seguro de los coches particulares, según el IPC del INE. No es lo que paga cada conductor, sino cómo evoluciona el precio medio. Aquí la comparación «de un año» se hace frente a la inflación general.",
   graf:function(b){var sc=D.seguro_coche;lineas(b,sc.serie.map(function(r,k){return [r[0],r[1],sc.ipc_serie[k][1]];}),[{k:1,color:css("--anil"),name:"Seguro del coche"},{k:2,color:css("--albero"),name:"IPC general"}],{aria:"Seguro del coche frente al IPC",h:240,dec:1,zero:true,lastFmt:function(v){return fmt(v,1)+" %";},tipFmt:function(v){return fmt(v,1)+" %";}});},fuente:D.seguro_coche.fuente},
  {id:"gastur",blk:"gas_tur",sec:"calefaccion",ico:"llama",t:"Gas natural (TUR2)",f:GT.fecha,act:GT.actualizado,v:fmt(GT.variable,2),u:"c€/kWh",
-  ant:{k:"Julio",ref:fmt(GT.variable_julio,2),p:pct(GT.variable,GT.variable_julio)},anio:{k:"Oct. 2025",ref:fmt(GT.variable_hace_un_anio,2),p:pct(GT.variable,GT.variable_hace_un_anio)},
+  ant:GT.variable_anterior?{k:"Revisión anterior",ref:fmt(GT.variable_anterior,2),p:pct(GT.variable,GT.variable_anterior)}:{k:"Julio",ref:fmt(GT.variable_julio,2),p:pct(GT.variable,GT.variable_julio)},anio:{k:hA(GT.fecha),ref:fmt(GT.variable_hace_un_anio,2),p:pct(GT.variable,GT.variable_hace_un_anio)},
   sp:GT.serie.map(function(d){return d[1];}),n:"Tarifa regulada, sin impuestos",
-  info:"Precio de cada kWh de gas en la tarifa de último recurso TUR2, la de los hogares con calefacción de gas (de 5.000 a 15.000 kWh al año). El Gobierno lo revisa cada tres meses; el término fijo es de "+eur(GT.fijo)+" al mes. Un hogar que gasta 9.000 kWh al año paga unos "+eur(GT.recibo_mes.octubre)+" al mes, frente a "+eur(GT.recibo_mes.julio)+" en verano.",
+  info:"Precio de cada kWh de gas en la tarifa de último recurso TUR2, la de los hogares con calefacción de gas (de 5.000 a 15.000 kWh al año). El Gobierno lo revisa cada tres meses; el término fijo es de "+eur(GT.fijo)+" al mes. Un hogar que gasta 9.000 kWh al año paga unos "+eur(GT.recibo_mes.ahora||GT.recibo_mes.octubre)+" al mes, frente a "+eur(GT.recibo_mes.julio)+" en verano.",
   graf:function(b){lineas(b,GT.serie,[{k:1,color:css("--anil"),name:"TUR2"}],{aria:"Gas TUR2",h:240,dec:1,zero:true,lastFmt:function(v){return fmt(v,2);},tipFmt:function(v){return fmt(v,2)+" c€/kWh";}});},fuente:GT.fuente,nota:"Revisiones trimestrales; faltan las de enero y abril de 2026."},
  {id:"butano",blk:"butano",sec:"calefaccion",ico:"butano",t:"Bombona de butano",f:D.butano.fecha,act:D.butano.actualizado,v:fmt(D.butano.valor,2),u:"€",
-  ant:{k:"Revisión de julio",ref:"17,83",p:pct(D.butano.valor,17.83)},anio:{k:"Ene. 2026",ref:"15,58",p:pct(D.butano.valor,15.58)},
+  ant:{k:"Revisión anterior",ref:fmt(D.butano.anterior,2),p:pct(D.butano.valor,D.butano.anterior)},anio:{k:"Ene. 2026",ref:"15,58",p:pct(D.butano.valor,15.58)},
   sp:D.butano.serie.map(function(d){return d[1];}),n:"12,5 kg · tope de 19,55 €",
   info:"Precio máximo de la bombona de butano de 12,5 kg en la península. Lo revisa el Gobierno cada dos meses y, hasta el 30 de junio de 2027, no puede pasar de 19,55 €.",
   graf:function(b){lineas(b,D.butano.serie,[{k:1,color:css("--albero"),name:"Bombona"}],{aria:"Butano",h:240,dec:0,extra:[D.butano.tope,15],ref:{v:D.butano.tope,label:"Tope 19,55 €"},lastFmt:function(v){return eur(v);},tipFmt:function(v){return eur(v);}});},fuente:D.butano.fuente},
@@ -236,72 +236,72 @@ var tiles=[
   info:"Precio medio del litro de gasóleo C, el de las calderas de las casas, según el Boletín Petrolero de la Comisión Europea. Va a precio libre: cada distribuidor pone el suyo.",
   graf:function(b){lineas(b,D.gasoleo_c.serie,[{k:1,color:css("--anil"),name:"Gasóleo C"}],{aria:"Gasóleo de calefacción",h:240,dec:2,lastFmt:function(v){return fmt(v,3)+" €";},tipFmt:function(v){return fmt(v,3)+" €/l";}});},fuente:D.gasoleo_c.fuente},
  {id:"aceite",blk:"aceite",sec:"cesta",ico:"aceite",t:"Aceite de oliva v. extra",f:D.aceite.fecha,act:D.aceite.actualizado,v:fmt(D.aceite.valor,2),u:"€/l",
-  ant:{k:"Mes anterior",ref:null,p:D.aceite.mes},anio:{k:"Oct. 2025",ref:null,p:D.aceite.anio},
+  ant:{k:"Mes anterior",ref:null,p:D.aceite.mes},anio:{k:hA(D.aceite.fecha),ref:null,p:D.aceite.anio},
   sp:null,n:"Litro de marca blanca más barato",
   info:"Precio del litro de aceite de oliva virgen extra de marca blanca más barato de los grandes supermercados, y variación media según el seguimiento mensual de FACUA.",
   graf:function(b){barras(b,D.cesta.mes.map(function(r){return [r[1].split(" ")[0],r[2]];}),{aria:"Variación mensual de alimentos",h:240,dec:0,color:function(d){return d[1]>0?css("--sube"):css("--baja");},tipFmt:function(v){return fmt(v,1)+" %";}});},fuente:D.aceite.fuente,nota:"El gráfico muestra la variación mensual de todos los alimentos del seguimiento."},
  {id:"alquiler",blk:"alquiler",sec:"vivienda",ico:"llave",t:"Alquiler",f:D.alquiler.fecha,act:D.alquiler.actualizado,v:fmt(D.alquiler.valor,1),u:"€/m²",
-  ant:{k:"Junio",ref:"15,3",p:pct(D.alquiler.valor,15.3)},anio:{k:"Oct. 2025",ref:null,p:D.alquiler.interanual},
+  ant:{k:sA(D.alquiler.serie),ref:fmt(D.alquiler.serie[D.alquiler.serie.length-2][1],1),p:pct(D.alquiler.valor,D.alquiler.serie[D.alquiler.serie.length-2][1])},anio:{k:hA(D.alquiler.fecha),ref:null,p:D.alquiler.interanual},
   sp:D.alquiler.serie.map(function(d){return d[1];}),n:"Precio de oferta, idealista",
   info:"Precio medio que piden los anuncios de alquiler por metro cuadrado y mes. Un piso de 70 m² sale por unos "+eur(D.alquiler.valor*70,0)+" al mes.",
   graf:function(b){lineas(b,D.alquiler.serie,[{k:1,color:css("--anil"),name:"Alquiler"}],{aria:"Alquiler",h:220,dec:1,lastFmt:function(v){return fmt(v,1)+" €";},tipFmt:function(v){return fmt(v,1)+" €/m²";}});},fuente:D.alquiler.fuente},
  {id:"vivienda",blk:"vivienda",sec:"vivienda",ico:"casa",t:"Comprar vivienda",f:D.vivienda.fecha,act:D.vivienda.actualizado,v:fmt(D.vivienda.valor,0),u:"€/m²",
-  ant:{k:"Julio",ref:"2.933",p:pct(D.vivienda.valor,2933)},anio:{k:"3.er trim. 2025",ref:null,p:D.vivienda.interanual},
+  ant:{k:sA(D.vivienda.serie),ref:fmt(D.vivienda.serie[D.vivienda.serie.length-2][1],0),p:pct(D.vivienda.valor,D.vivienda.serie[D.vivienda.serie.length-2][1])},anio:{k:hA(D.vivienda.fecha),ref:null,p:D.vivienda.interanual},
   sp:D.vivienda.serie.map(function(d){return d[1];}),n:"Vivienda usada, idealista",
   info:"Precio medio que piden los anuncios de vivienda usada. Un piso de 80 m² sale por unos "+eur(D.vivienda.valor*80,0)+": "+fmt(D.vivienda.valor*80/(D.smi.valor*14),1)+" años de salario mínimo íntegro.",
   graf:function(b){lineas(b,D.vivienda.serie,[{k:1,color:css("--anil"),name:"Vivienda"}],{aria:"Vivienda",h:240,dec:0,lastFmt:function(v){return fmt(v,0)+" €";},tipFmt:function(v){return fmt(v,0)+" €/m²";}});},fuente:D.vivienda.fuente},
  {id:"euribor",blk:"euribor",sec:"vivienda",ico:"hipoteca",t:"Euríbor 12 meses",f:D.euribor.fecha,act:D.euribor.actualizado,v:fmt(eu1,3),u:"%",
-  ant:{k:"Mes anterior",ref:fmt(euP,3),p:pct(eu1,euP)},anio:{k:"Oct. 2025",ref:fmt(eu0,3),p:pct(eu1,eu0)},
+  ant:{k:"Mes anterior",ref:fmt(euP,3),p:pct(eu1,euP)},anio:{k:hA(D.euribor.fecha),ref:fmt(eu0,3),p:pct(eu1,eu0)},
   sp:E.map(function(d){return d[1];}),n:"Media mensual",
   info:"Es la referencia con la que el banco revisa las hipotecas variables: se usa la media del mes, no el valor de un día. Con 150.000 € a 20 años y euríbor + 0,8, la cuota ha pasado de "+eur(c0,0)+" a "+eur(c1,0)+" al mes en un año.",
   graf:function(b){lineas(b,E,[{k:1,color:css("--anil"),name:"Euríbor"}],{aria:"Euríbor",h:260,every:2,dec:1,lastFmt:function(v){return fmt(v,3)+" %";},tipFmt:function(v){return fmt(v,3)+" %";}});},fuente:D.euribor.fuente},
  {id:"cuota",blk:"euribor",sec:"vivienda",ico:"hipoteca",t:"Cuota de una hipoteca variable",f:D.euribor.fecha,act:D.euribor.actualizado,v:fmt(c1,0),u:"€/mes",
-  ant:{k:"Mes anterior",ref:eur(cP,0),p:pct(c1,cP)},anio:{k:"Oct. 2025",ref:eur(c0,0),p:pct(c1,c0)},
+  ant:{k:"Mes anterior",ref:eur(cP,0),p:pct(c1,cP)},anio:{k:hA(D.euribor.fecha),ref:eur(c0,0),p:pct(c1,c0)},
   sp:E.map(function(d){return cuota(150000,d[1]+0.8,20);}),n:"150.000 € a 20 años, euríbor + 0,8",
   info:"Lo que pagaría al mes una hipoteca de 150.000 € pendientes a 20 años con un diferencial de 0,8 puntos si se revisara con el euríbor de ese mes. Al año son "+eur((c1-c0)*12,0)+" más que con el euríbor de hace un año.",
   graf:function(b){lineas(b,E.map(function(d){return [d[0],cuota(150000,d[1]+0.8,20)];}),[{k:1,color:css("--anil"),name:"Cuota"}],{aria:"Cuota hipotecaria",h:240,every:2,dec:0,lastFmt:function(v){return eur(v,0);},tipFmt:function(v){return eur(v,0)+" al mes";}});},fuente:D.euribor.fuente},
  {id:"bce",blk:"bce",sec:"vivienda",ico:"banco",t:"Tipo de interés del BCE",f:D.bce.fecha,act:D.bce.actualizado,v:fmt(D.bce.valor,2),u:"%",
-  ant:{k:"Hasta septiembre",ref:fmt(D.bce.anterior,2)+" %",p:D.bce.valor-D.bce.anterior,pt:true},anio:{k:"Oct. 2025",ref:fmt(D.bce.hace_un_anio,2)+" %",p:D.bce.valor-D.bce.hace_un_anio,pt:true},
+  ant:{k:"Tipo anterior",ref:fmt(D.bce.anterior,2)+" %",p:D.bce.valor-D.bce.anterior,pt:true},anio:{k:hA(D.bce.fecha),ref:fmt(D.bce.hace_un_anio,2)+" %",p:D.bce.valor-D.bce.hace_un_anio,pt:true},
   sp:D.bce.serie.map(function(d){return d[1];}),n:"Facilidad de depósito",
   info:"Es el tipo que fija el Banco Central Europeo y del que dependen el euríbor, las hipotecas y lo que pagan los depósitos. Lo ha subido dos veces en 2026 para frenar la inflación. Próxima reunión: 17 de diciembre.",
   graf:function(b){lineas(b,D.bce.serie,[{k:1,color:css("--anil"),name:"Tipo BCE"}],{aria:"Tipo del BCE",h:240,dec:2,lastFmt:function(v){return fmt(v,2)+" %";},tipFmt:function(v){return fmt(v,2)+" %";}});},fuente:D.bce.fuente},
  {id:"hipotecas",blk:"depositos",sec:"vivienda",ico:"casa",t:"Interés de las hipotecas nuevas",f:D.depositos.fecha,act:D.depositos.actualizado,v:fmt(D.depositos.hipoteca,2),u:"%",
-  ant:{k:"Junio",ref:fmt(D.depositos.hipoteca_anterior,2)+" %",p:D.depositos.hipoteca-D.depositos.hipoteca_anterior,pt:true},anio:{k:"Hace un año",ref:null,p:null},
+  ant:{k:mA(D.depositos.fecha),ref:fmt(D.depositos.hipoteca_anterior,2)+" %",p:D.depositos.hipoteca-D.depositos.hipoteca_anterior,pt:true},anio:{k:"Hace un año",ref:null,p:null},
   sp:null,n:"Indicador del BCE, zona del euro",
   info:"El interés medio de las hipotecas nuevas para comprar vivienda en la zona del euro, según el BCE. Sube detrás del euríbor y de los tipos del BCE.",
   graf:function(b){var dp=D.depositos;barras(b,[["Cuenta corriente",dp.vista],["Depósito 1 año",dp.valor],["Hipoteca nueva",dp.hipoteca],["Crédito consumo",dp.consumo]],{aria:"Lo que te pagan y lo que te cobran",h:240,dec:0,color:function(x,k){return k<2?css("--baja"):css("--sube");},tipFmt:function(v){return fmt(v,2)+" %";}});},fuente:D.depositos.fuente,nota:"En verde, lo que te paga el banco; en rojo, lo que te cobra."},
  {id:"depositos",blk:"depositos",bueno:true,sec:"vivienda",ico:"hucha",t:"Lo que paga un depósito",f:D.depositos.fecha,act:D.depositos.actualizado,v:fmt(D.depositos.valor,2),u:"% al año",
-  ant:{k:"Junio",ref:fmt(D.depositos.anterior,2)+" %",p:D.depositos.valor-D.depositos.anterior,pt:true},anio:{k:"IPC general",ref:fmt(ipc1,1)+" %",p:D.depositos.valor-ipc1,pt:true},
+  ant:{k:mA(D.depositos.fecha),ref:fmt(D.depositos.anterior,2)+" %",p:D.depositos.valor-D.depositos.anterior,pt:true},anio:{k:"IPC general",ref:fmt(ipc1,1)+" %",p:D.depositos.valor-ipc1,pt:true},
   sp:null,n:"Depósito a 1 año, zona del euro",
   info:"El interés medio que pagan los bancos por los depósitos nuevos de los hogares a un año o menos, en la zona del euro (BCE). Aquí una subida es buena para quien ahorra, por eso sale en verde. La comparación «de un año» es frente a la inflación: si el depósito paga menos que lo que suben los precios, el ahorro pierde valor.",
   graf:function(b){var dp=D.depositos;barras(b,[["Cuenta corriente",dp.vista],["Depósito 1 año",dp.valor],["Hipoteca nueva",dp.hipoteca],["Crédito consumo",dp.consumo]],{aria:"Lo que te pagan y lo que te cobran",h:240,dec:0,color:function(x,k){return k<2?css("--baja"):css("--sube");},tipFmt:function(v){return fmt(v,2)+" %";}});},fuente:D.depositos.fuente,nota:"En verde, lo que te paga el banco; en rojo, lo que te cobra."},
  {id:"ipc",blk:"ipc",sec:"ipc",ico:"monedero",t:"Inflación (IPC)",f:D.ipc.fecha,act:D.ipc.actualizado,v:fmt(ipc1,1),u:"%",
-  ant:{k:"Mes anterior",ref:fmt(ipcP,1)+" %",p:ipc1-ipcP,pt:true},anio:{k:"Oct. 2025",ref:fmt(D.ipc.hace_un_anio,1)+" %",p:ipc1-D.ipc.hace_un_anio,pt:true},
+  ant:{k:"Mes anterior",ref:fmt(ipcP,1)+" %",p:ipc1-ipcP,pt:true},anio:{k:hA(D.ipc.fecha),ref:fmt(D.ipc.hace_un_anio,1)+" %",p:ipc1-D.ipc.hace_un_anio,pt:true},
   sp:I.map(function(d){return d[1];}),n:D.ipc.provisional?"Dato adelantado del INE":"INE",
   info:"El IPC mide cuánto han subido los precios en un año. Un 4,9 % quiere decir que lo que costaba 100 € hace un año cuesta hoy 104,90 €. Aquí se compara en puntos: la diferencia entre la tasa de ahora y la de antes.",
   graf:function(b){lineas(b,I,[{k:1,color:css("--anil"),name:"IPC general"},{k:2,color:css("--albero"),name:"Subyacente"}],{aria:"IPC",h:260,dec:1,zero:true,lastFmt:function(v){return fmt(v,1)+" %";},tipFmt:function(v){return fmt(v,1)+" %";}});},fuente:D.ipc.fuente},
  {id:"smi",blk:"smi",bueno:true,sec:"ipc",ico:"nomina",t:"Salario mínimo",f:D.smi.fecha,act:D.smi.actualizado,v:fmt(D.smi.valor,0),u:"€/mes",
-  ant:{k:"2025",ref:fmt(D.smi.anterior,0)+" €",p:pct(D.smi.valor,D.smi.anterior)},anio:{k:"2025",ref:fmt(D.smi.anterior,0)+" €",p:pct(D.smi.valor,D.smi.anterior)},
+  ant:{k:String(anioDe(D.smi.fecha)-1),ref:fmt(D.smi.anterior,0)+" €",p:pct(D.smi.valor,D.smi.anterior)},anio:{k:String(anioDe(D.smi.fecha)-1),ref:fmt(D.smi.anterior,0)+" €",p:pct(D.smi.valor,D.smi.anterior)},
   sp:smiS.slice(-9).map(function(d){return d[1];}),n:"14 pagas · RD 126/2026",
   info:"Aquí una subida es buena noticia, por eso sale en verde. Lo mínimo que se puede cobrar por una jornada completa, en 14 pagas. En 1976 eran 68,51 € al mes (11.399 pesetas). Ha subido un 3,1 % en 2026, menos que los precios.",
   graf:function(b){lineas(b,smiS,[{k:1,color:css("--anil"),name:"Salario mínimo"}],{aria:"Salario mínimo",h:260,dec:0,zero:true,lastFmt:function(v){return fmt(v,0)+" €";},tipFmt:function(v){return eur(v,2);}});},fuente:D.smi.fuente,nota:"Los años de la serie no son consecutivos antes de 2018."},
  {id:"pension",blk:"pension",bueno:true,sec:"ipc",ico:"pension",t:"Pensión media de jubilación",f:D.pension.fecha,act:D.pension.actualizado,v:fmt(D.pension.valor,1),u:"€/mes",
-  ant:{k:"Oct. 2025",ref:fmt(D.pension.hace_un_anio,0)+" €",p:pct(D.pension.valor,D.pension.hace_un_anio)},anio:{k:"Oct. 2025",ref:fmt(D.pension.hace_un_anio,0)+" €",p:pct(D.pension.valor,D.pension.hace_un_anio)},
+  ant:{k:hA(D.pension.fecha),ref:fmt(D.pension.hace_un_anio,0)+" €",p:pct(D.pension.valor,D.pension.hace_un_anio)},anio:{k:hA(D.pension.fecha),ref:fmt(D.pension.hace_un_anio,0)+" €",p:pct(D.pension.valor,D.pension.hace_un_anio)},
   sp:null,n:"Seguridad Social, mensual",
   info:"Aquí una subida es buena noticia, por eso sale en verde. La pensión media de jubilación que paga la Seguridad Social. La pensión media de todo el sistema (con viudedad e incapacidad) es de "+eur(D.pension.media_sistema,1)+". Sube porque se revalorizan y porque las nuevas jubilaciones son más altas.",
   graf:function(b){lineas(b,[["oct 25",D.pension.hace_un_anio],["oct 26",D.pension.valor]],[{k:1,color:css("--anil"),name:"Pensión media"}],{aria:"Pensión media",h:220,dec:0,lastFmt:function(v){return eur(v,0);},tipFmt:function(v){return eur(v,1);}});},fuente:D.pension.fuente},
  {id:"salario",blk:"salario_medio",bueno:true,sec:"ipc",ico:"maletin",t:"Salario medio",f:D.salario_medio.fecha,act:D.salario_medio.actualizado,v:fmt(D.salario_medio.valor,0),u:"€/mes",
-  ant:{k:"1.er trim. 2025",ref:eur(D.salario_medio.valor/(1+D.salario_medio.interanual/100),0),p:D.salario_medio.interanual},anio:{k:"1.er trim. 2025",ref:eur(D.salario_medio.valor/(1+D.salario_medio.interanual/100),0),p:D.salario_medio.interanual},
+  ant:{k:Math.ceil((+D.salario_medio.fecha.slice(5,7))/3)+".er trim. "+(anioDe(D.salario_medio.fecha)-1),ref:eur(D.salario_medio.valor/(1+D.salario_medio.interanual/100),0),p:D.salario_medio.interanual},anio:{k:Math.ceil((+D.salario_medio.fecha.slice(5,7))/3)+".er trim. "+(anioDe(D.salario_medio.fecha)-1),ref:eur(D.salario_medio.valor/(1+D.salario_medio.interanual/100),0),p:D.salario_medio.interanual},
   sp:D.salario_medio.ees_serie.map(function(d){return d[1];}),n:"Coste salarial por trabajador, INE",
   info:"Lo que cobra de media un trabajador al mes (bruto, prorrateando pagas extra), según la Encuesta Trimestral de Coste Laboral del INE. La Encuesta de Estructura Salarial, que se publica con dos años de retraso, lo sitúa en "+eur(D.salario_medio.ees_anual,0)+" brutos al año en "+D.salario_medio.ees_anio+" (la mitad de los trabajadores cobra menos de "+eur(D.salario_medio.ees_mediana,0)+").",
   graf:function(b){lineas(b,D.salario_medio.ees_serie,[{k:1,color:css("--anil"),name:"Salario medio anual"}],{aria:"Salario medio anual",h:240,dec:0,lastFmt:function(v){return eur(v,0);},tipFmt:function(v){return eur(v,0)+" al año";}});},fuente:D.salario_medio.fuente,nota:"El gráfico muestra el salario medio anual de la Encuesta de Estructura Salarial (último año publicado: "+D.salario_medio.ees_anio+")."},
  {id:"paro",blk:"paro",sec:"ipc",ico:"maletin",t:"Paro registrado",f:D.paro.fecha,act:D.paro.actualizado,v:fmt(D.paro.valor/1e6,2),u:"millones",
-  ant:{k:"Septiembre",ref:fmt(D.paro.anterior/1e6,2)+" M",p:pct(D.paro.valor,D.paro.anterior)},anio:{k:"Oct. 2025",ref:fmt(D.paro.hace_un_anio/1e6,2)+" M",p:pct(D.paro.valor,D.paro.hace_un_anio)},
+  ant:{k:mA(D.paro.fecha),ref:fmt(D.paro.anterior/1e6,2)+" M",p:pct(D.paro.valor,D.paro.anterior)},anio:{k:hA(D.paro.fecha),ref:fmt(D.paro.hace_un_anio/1e6,2)+" M",p:pct(D.paro.valor,D.paro.hace_un_anio)},
   sp:D.paro.serie.map(function(d){return d[1];}),n:"Último día del mes, SEPE",
   info:"Personas apuntadas como demandantes de empleo en las oficinas públicas el último día del mes: "+fmt(D.paro.valor,0)+" en "+mesDe(D.paro.fecha)+". Suele subir en otoño y en enero, cuando acaban las campañas, y bajar en primavera. Afiliación a la Seguridad Social: "+D.paro.afiliados_txt+".",
   graf:function(b){lineas(b,D.paro.serie,[{k:1,color:css("--anil"),name:"Parados"}],{aria:"Paro registrado",h:220,dec:0,lastFmt:function(v){return fmt(v/1e6,2)+" M";},tipFmt:function(v){return fmt(v,0)+" personas";}});},fuente:D.paro.fuente,nota:"Solo tres puntos: octubre de 2025, septiembre y octubre de 2026."},
  {id:"sello",blk:"sello",sec:"cuenta",ico:"sello",t:"Sello de una carta",f:D.sello.fecha,act:D.sello.actualizado,v:fmt(D.sello.valor,2),u:"€",
-  ant:{k:"2025",ref:fmt(D.sello.anterior,2)+" €",p:pct(D.sello.valor,D.sello.anterior)},anio:{k:"2025",ref:fmt(D.sello.anterior,2)+" €",p:pct(D.sello.valor,D.sello.anterior)},
+  ant:{k:String(anioDe(D.sello.fecha)-1),ref:fmt(D.sello.anterior,2)+" €",p:pct(D.sello.valor,D.sello.anterior)},anio:{k:String(anioDe(D.sello.fecha)-1),ref:fmt(D.sello.anterior,2)+" €",p:pct(D.sello.valor,D.sello.anterior)},
   sp:D.sello.serie.map(function(d){return d[1];}),n:"Carta nacional hasta 20 g",
   info:"Lo que cuesta enviar una carta ordinaria nacional de hasta 20 gramos. En 2015 costaba 0,42 €: desde entonces ha subido más del doble.",
   graf:function(b){lineas(b,D.sello.serie,[{k:1,color:css("--anil"),name:"Sello"}],{aria:"Sello",h:240,dec:2,lastFmt:function(v){return eur(v);},tipFmt:function(v){return eur(v);}});},fuente:D.sello.fuente}
@@ -476,7 +476,8 @@ var proxima=D.agenda.filter(function(a){return /^\d{4}-/.test(a.fecha)&&dias(hoy
    (la hora, el santo, refranes, consejos, hemeroteca). Cada una con su comentario de Remedios. */
 function dirDe(p,u){return p>u?"s":p<-u?"b":"i";}
 function comDe(id,d,n){var c=P.com[id];if(!c)return null;var arr=c[d]||c.i||[];return arr.length?rem(arr[n%arr.length]):null;}
-function frenteA(k){var f=FRASE_K[k]||k;return f.indexOf("el ")===0?"frente al "+f.slice(3):"frente a "+f;}
+function fraseK(k){if(FRASE_K[k])return FRASE_K[k];var m;if((m=/^(\d)\.er trim\. (\d{4})$/.exec(k)))return "el "+["","primer","segundo","tercer","cuarto"][+m[1]]+" trimestre de "+m[2];if((m=/^([A-Za-zé]+)\.? (\d{4})$/.exec(k))){var i=MESL.map(function(x){return x.slice(0,3);}).indexOf(m[1].slice(0,3).toLowerCase());if(i>=0)return MESL[i]+" de "+m[2];}if(MESL.indexOf(k.toLowerCase())>=0)return k.toLowerCase();if(/^(Revisión|Tipo) anterior$/.test(k))return (k.charAt(0)==="R"?"la r":"el t")+k.slice(1);if(/^\d{1,2} [a-z]{3}$/.test(k))return "el "+k;return k;}
+function frenteA(k){var f=fraseK(k);return f.indexOf("el ")===0?"frente al "+f.slice(3):"frente a "+f;}
 var FRASE_K={"IPC general":"la inflación general","1.er trim. 2025":"el primer trimestre de 2025","Ayer":"ayer","Semana anterior":"la semana anterior","Mes anterior":"el mes anterior","Septiembre":"septiembre","Octubre":"octubre","Julio":"julio","Junio":"junio","Media de junio":"la media de junio","Revisión de julio":"la revisión de julio","Hasta septiembre":"septiembre","2025":"2025","Oct. 2025":"octubre de 2025","Ene. 2026":"enero de 2026","3.er trim. 2025":"el tercer trimestre de 2025","nov. 2025":"noviembre de 2025","Nov. 2025":"noviembre de 2025"};
 function cifra(c,bueno){if(c.pt){var t=(c.p>0?"+":c.p<0?"−":"")+fmt(Math.abs(c.p),2)+" puntos";var d=dirDe(c.p,0.05);return d==="i"?B(t):((d==="s")!==!!bueno?sube(t):baja(t));}return signo(c.p,1,bueno);}
 var econ=[];
@@ -484,7 +485,7 @@ var econ=[];
 function num(t){return parseFloat(String(t.v).replace(/\./g,"").replace(",","."));}
 function antesDe(t,c){return num(t)/(1+c.p/100);}
 function masMenos(d){return d>0?"más":"menos";}
-function cuandoTxt(c){return FRASE_K[c.k]||c.k.toLowerCase();}
+function cuandoTxt(c){return fraseK(c.k);}
 var sueldoMes=D.smi.valor*14/12;
 var EXPL={
   luz:function(t,c,m){var r=m==="ant"?L.media_ayer:L.media_hace_un_anio,d=(media-r)*8*100;return m==="ant"?"Una casa que gaste 8 kWh al día paga hoy "+B(fmt(Math.abs(d),0)+" céntimos")+" "+masMenos(d)+" de energía que ayer. "+(d>0?"Hoy, la plancha, mañana.":"Hoy se puede planchar."):"Con 250 kWh al mes son "+B(eur(Math.abs((media-r)*250)))+" "+masMenos(media-r)+" al mes que el año pasado, solo de energía.";},
@@ -515,7 +516,7 @@ var EXPL={
 function expl(t,c,m){if(t.blk==="servicios"){var vv=parseFloat(t.v.replace(",","."));if(m==="anio")return Math.abs(c.p)<0.3?"Sube más o menos como todo lo demás, "+G.hija+".":c.p>0?"Sube "+B(fmt(Math.abs(c.p),1)+" puntos")+" más que la inflación. Esto no es la crisis, es la cara de algunos.":"Sube "+B(fmt(Math.abs(c.p),1)+" puntos")+" menos que la inflación. Algo es algo.";var d=t.base*vv/(100+vv);return vv<0?"Ha bajado un "+B(fmt(-vv,1)+" %")+" en un año. Mira tú, una alegría.":"Un recibo de "+eur(t.base,0)+" "+t.per+" lleva "+B(eur(d,2))+" de subida respecto a hace un año.";}var f=EXPL[t.id];return f?f(t,c,m):comDe(t.id,dirDe(c.p,c.pt?0.05:0.5),0);}
 tiles.forEach(function(t){
   [["ant",0],["anio",1]].forEach(function(m){var c=t[m[0]];if(c.p===null||c.p===undefined)return;if(m[1]===1&&t.ant.k===t.anio.k)return;
-    var d=dirDe(c.p,c.pt?0.05:0.5),txt=t.t+": "+B(t.v+" "+t.u)+", "+(d==="i"?"igual que "+(FRASE_K[c.k]||c.k.toLowerCase()):cifra(c,t.bueno)+" "+frenteA(c.k))+".";
+    var d=dirDe(c.p,c.pt?0.05:0.5),txt=t.t+": "+B(t.v+" "+t.u)+", "+(d==="i"?"igual que "+fraseK(c.k):cifra(c,t.bueno)+" "+frenteA(c.k))+".";
     econ.push({g:t.sec,t:txt,c:expl(t,c,m[0]),pri:(esHoy(t.act)||esNuevo(t.act,FRECUENTES.indexOf(t.blk)>=0))?2:0});});
 });
 function remate(x){x=rem(x);var k=x.indexOf(": ");return k>0&&k<40?cap(x.slice(k+2)):x;}
@@ -636,7 +637,7 @@ $("electro").innerHTML='<div class="fe cab-e"><span></span><span>Tarea</span><sp
 /* Gas */
 $("gasV").textContent=fmt(GT.variable,2)+" cts";
 $("gasJ").innerHTML=flecha(pct(GT.variable,GT.variable_julio));
-$("gasRecibo").innerHTML="Un hogar con calefacción de gas (9.000 kWh al año) paga ahora unos "+B(eur(GT.recibo_mes.octubre))+" al mes con la TUR, frente a "+B(eur(GT.recibo_mes.julio))+" en verano: "+signo(pct(GT.recibo_mes.octubre,GT.recibo_mes.julio))+". El próximo cambio, el 1 de enero.";
+$("gasRecibo").innerHTML="Un hogar con calefacción de gas (9.000 kWh al año) paga ahora unos "+B(eur(GT.recibo_mes.ahora||GT.recibo_mes.octubre))+" al mes con la TUR, frente a "+B(eur(GT.recibo_mes.julio))+" en verano: "+signo(pct(GT.recibo_mes.ahora||GT.recibo_mes.octubre,GT.recibo_mes.julio))+". El próximo cambio, el "+diaMes(GT.proxima)+".";
 
 /* Comparativa de días (ventana) */
 $("abrirDias").addEventListener("click",function(){
@@ -723,7 +724,7 @@ $("diceIpc").innerHTML="Mi pensión sube "+bien(fmt(pct(D.pension.valor,D.pensio
 /* La carrera desde 2018: índice 2018 = 100 */
 var CA=D.carrera,anios=[],ipcIdx=[],penIdx=[],smiIdx=[],ix=100,px=100;
 var smiMap={};D.smi.serie.forEach(function(r){smiMap[r[0]]=r[1];});
-for(var yy=CA.base;yy<=2026;yy++){
+for(var yy=CA.base,yFin=Math.max(2026,anioDe(D.ipc.fecha));yy<=yFin;yy++){
   if(yy>CA.base){var ip=CA.ipc_medio.filter(function(r){return r[0]===yy;})[0];ix*=1+((ip?ip[1]:ipc1)/100);var pr=CA.pension_reval.filter(function(r){return r[0]===yy;})[0];px*=1+((pr?pr[1]:0)/100);}
   anios.push(String(yy));ipcIdx.push(ix);penIdx.push(px);smiIdx.push(smiMap[String(yy)]?smiMap[String(yy)]/smiMap[String(CA.base)]*100:null);}
 var SM=D.salario_medio,smMap={};SM.ees_serie.forEach(function(r){smMap[r[0]]=r[1];});
@@ -1010,7 +1011,7 @@ function cardsDe(t){var x=[],c;
       x=[["surtidor",eur(pv*50,0),"Llenar 50 litros hoy ("+eur(p0*50,0)+" hace un año)"],["coche",eur(pv*0.06*12000,0),"Al año, 12.000 km con un consumo de 6 l/100 km"],["moneda",eur(eu,3),"Media de la UE ("+corto(C.europa.fecha)+"): España, "+fmt(Math.abs(pct(pv,eu)),0)+" % "+(pv<eu?"más barata":"más cara")],[dz?"surtidor":"diesel",fmt(Math.abs(fl[2]-fl[1])*100,0)+" cts","Diferencia entre diésel y gasolina por litro"]];break;
     case "brent":x=[["barril",fmt(maxBrent[1],0)+" $","Máximo del año ("+maxBrent[0]+")"],["barril",fmt(Math.min.apply(null,BR.map(function(d){return d[1];})),0)+" $","Mínimo de la serie"],["diesel",eur(fl[2],3),"Diésel en España esta semana"]];break;
     case "seguro":x=[["coche",fmt(D.seguro_coche.valor,1)+" %","Seguro del coche, en un año"],["pension",fmt(D.seguro_coche.salud,1)+" %","Seguro de salud ("+D.seguro_coche.salud_mes+")"],["monedero",fmt(ipc1,1)+" %","Inflación general"],["hucha",eur(500*D.seguro_coche.valor/100,0),"Más al año en una póliza de 500 €"]];break;
-    case "gastur":x=[["llama",fmt(GT.tur1.variable,2)+" c€","TUR1 por kWh (solo agua caliente; fijo "+eur(GT.tur1.fijo)+"/mes)"],["radiador",fmt(GT.variable,2)+" c€","TUR2 por kWh (con calefacción; fijo "+eur(GT.fijo)+"/mes)"],["factura",eur(GT.recibo_mes.octubre),"Al mes, hogar de 9.000 kWh/año ("+eur(GT.recibo_mes.julio)+" en verano)"],["calendario",diaMes(GT.proxima),"Próxima revisión"]];break;
+    case "gastur":x=[["llama",fmt(GT.tur1.variable,2)+" c€","TUR1 por kWh (solo agua caliente; fijo "+eur(GT.tur1.fijo)+"/mes)"],["radiador",fmt(GT.variable,2)+" c€","TUR2 por kWh (con calefacción; fijo "+eur(GT.fijo)+"/mes)"],["factura",eur(GT.recibo_mes.ahora||GT.recibo_mes.octubre),"Al mes, hogar de 9.000 kWh/año ("+eur(GT.recibo_mes.julio)+" en verano)"],["calendario",diaMes(GT.proxima),"Próxima revisión"]];break;
     case "butano":x=[["butano",eur(D.butano.tope),"Tope fijado hasta junio de 2027"],["butano",eur(D.butano.tope-D.butano.valor),"Lo que le queda para el tope"],["calendario",eur(D.butano.valor*5,0),"Cinco bombonas en un invierno"]];break;
     case "gasoleoc":x=[["radiador",eur(D.gasoleo_c.valor*1000,0),"Depósito de 1.000 litros hoy"],["radiador",eur(D.gasoleo_c.junio*1000,0),"El mismo depósito en junio"]];break;
     case "aceite":x=[["aceite",eur(D.aceite.valor),"Litro de marca blanca más barato"],["aceite",eur(D.aceite.valor*5),"Garrafa de 5 litros"]];break;
@@ -1033,7 +1034,7 @@ function leyendaDe(ley,ser){var it=ley||(ser?ser.map(function(x){return [x.color
 /* Gráficos a largo plazo, cuando hay datos */
 function largoDe(t){
   var CA=D.carrera;
-  if(t.id==="ipc")return {sub:"media de cada año",ley:[[css("--sube"),"Inflación media del año"],[css("--albero"),anioDe(D.ipc.fecha)+": último dato ("+mesDe(D.ipc.fecha)+")"]],dibuja:function(b){var d=CA.ipc_medio.map(function(r){return [String(r[0]),r[1]];}).concat([["2026",ipc1]]);barras(b,d,{aria:"Inflación media anual",h:220,dec:0,color:function(x,k){return k===d.length-1?css("--albero"):css("--sube");},tipFmt:function(v){return fmt(v,1)+" %";}});}};
+  if(t.id==="ipc")return {sub:"media de cada año",ley:[[css("--sube"),"Inflación media del año"],[css("--albero"),anioDe(D.ipc.fecha)+": último dato ("+mesDe(D.ipc.fecha)+")"]],dibuja:function(b){var d=CA.ipc_medio.map(function(r){return [String(r[0]),r[1]];}).concat(CA.ipc_medio.some(function(r){return r[0]===anioDe(D.ipc.fecha);})?[]:[[String(anioDe(D.ipc.fecha)),ipc1]]);barras(b,d,{aria:"Inflación media anual",h:220,dec:0,color:function(x,k){return k===d.length-1?css("--albero"):css("--sube");},tipFmt:function(v){return fmt(v,1)+" %";}});}};
   if(t.id==="euribor"||t.id==="cuota")return {sub:"euríbor de cada diciembre",ley:[[css("--anil"),"Euríbor de diciembre"],[css("--albero"),"Último dato"]],dibuja:function(b){var d=D.euribor.diciembres.concat([[String(new Date().getFullYear())+" (" +E[E.length-1][0]+")",eu1]]);barras(b,d,{aria:"Euríbor a largo plazo",h:220,dec:1,color:function(x,k){return k===d.length-1?css("--albero"):css("--anil");},tipFmt:function(v){return fmt(v,3)+" %";}});}};
   if(t.id==="paro")return {sub:"parados cada mes de octubre",ley:[[css("--anil"),"Parados en octubre"]],dibuja:function(b){barras(b,D.paro.octubres.map(function(r){return [r[0],r[1]/1e6];}),{aria:"Paro en octubre",h:220,dec:1,color:function(){return css("--anil");},tipFmt:function(v){return fmt(v,2)+" millones";}});}};
   if(t.id==="pension"||t.id==="smi"||t.id==="salario")return {sub:"2018 = 100, frente a los precios",ley:null,dibuja:function(b){var ser=[{k:1,color:css("--sube"),name:"Precios (IPC)",ancho:3.5},{k:t.id==="pension"?2:t.id==="smi"?3:4,color:css("--anil"),name:t.id==="pension"?"Pensión":t.id==="smi"?"Salario mínimo":"Salario medio"}];lineas(b,datosCarrera,ser,{aria:"Frente a los precios desde 2018",h:240,dec:0,lastFmt:function(v){return fmt(v,0);},tipFmt:function(v){return fmt(v,1);}});}};
@@ -1116,7 +1117,7 @@ var TEMAS=[
    return "La gasolina 95 está a "+B(fmt(fl[1],3)+" €")+" ("+signo(pct(fl[1],flp[1]))+" en una semana) y el diésel a "+B(fmt(fl[2],3)+" €")+" ("+signo(pct(fl[2],flp[2]))+"). Llenar 50 litros de diésel: "+B(eur(fl[2]*50,0))+"."+ir("gasolinera");}},
  {id:"brent",k:["petroleo","brent","barril","crudo"],f:function(){return "El barril de Brent está a "+B(fmt(bl,2)+" $")+", "+signo(pct(bl,bp))+" en una semana. El máximo del año fue de "+fmt(maxBrent[1],0)+" $ ("+maxBrent[0]+").";}},
  {id:"butano",k:["butano","bombona"],f:function(n,x){var b=x.filter(function(v){return v>=1&&v<=20;})[0];return (b?fmt(b,0)+" bombonas son "+B(eur(b*D.butano.valor))+". ":"")+"La bombona de 12,5 kg cuesta "+B(eur(D.butano.valor))+" y no puede pasar de "+B(eur(D.butano.tope))+" hasta junio de 2027. "+proximo("butano");}},
- {id:"gas",k:["gas natural"," gas","calefaccion","caldera","radiador","gasoleo c","gasoleo de calefaccion","frio","invierno"],f:function(){return "El gas regulado (TUR2) está a "+B(fmt(GT.variable,2)+" céntimos")+" el kWh, "+signo(pct(GT.variable,GT.variable_julio))+" desde julio: una casa con calefacción de gas paga unos "+eur(GT.recibo_mes.octubre)+" al mes. El gasóleo de calefacción, a "+B(fmt(D.gasoleo_c.valor,3)+" €")+" el litro. Un grado menos en el termostato ahorra en torno a un 7 %."+ir("calefaccion");}},
+ {id:"gas",k:["gas natural"," gas","calefaccion","caldera","radiador","gasoleo c","gasoleo de calefaccion","frio","invierno"],f:function(){return "El gas regulado (TUR2) está a "+B(fmt(GT.variable,2)+" céntimos")+" el kWh, "+signo(pct(GT.variable,GT.variable_julio))+" desde julio: una casa con calefacción de gas paga unos "+eur(GT.recibo_mes.ahora||GT.recibo_mes.octubre)+" al mes. El gasóleo de calefacción, a "+B(fmt(D.gasoleo_c.valor,3)+" €")+" el litro. Un grado menos en el termostato ahorra en torno a un 7 %."+ir("calefaccion");}},
  {id:"hipoteca",k:["euribor","hipoteca","cuota","prestamo","banco","bce","tipos de interes"],f:function(n,x){
    var cap=x.filter(function(v){return v>=10000;})[0],an=x.filter(function(v){return v>=5&&v<=40;})[0]||25;
    if(cap){var q=cuota(cap,eu1+0.8,an),q0=cuota(cap,eu0+0.8,an);return "Para "+eur(cap,0)+" a "+fmt(an,0)+" años con euríbor + 0,8: "+B(eur(q,0)+" al mes")+". Con el euríbor de hace un año eran "+eur(q0,0)+": "+sube("+"+eur(q-q0,0))+" al mes, "+eur((q-q0)*12,0)+" al año.";}
