@@ -2,7 +2,7 @@
    Formato: window.CELV = { ...JSON... };  Fechas en ISO (AAAA-MM-DD).
    "actualizado" = día en que se publicó o cambió el dato: si coincide con hoy, la web muestra la etiqueta «hoy». */
 window.CELV = {
-  "generado": "2027-01-01T02:00:23+01:00",
+  "generado": "2027-01-01T14:37:02+01:00",
   "luz": {
     "fecha": "2027-01-01",
     "actualizado": "2027-01-01",
@@ -519,13 +519,9 @@ window.CELV = {
     "anterior": 18.84
   },
   "euribor": {
-    "fecha": "2026-11-28",
-    "actualizado": "2026-12-01",
+    "fecha": "2026-12-28",
+    "actualizado": "2027-01-01",
     "serie": [
-      [
-        "nov 25",
-        2.217
-      ],
       [
         "dic 25",
         2.267
@@ -573,6 +569,10 @@ window.CELV = {
       [
         "nov 26",
         3.314
+      ],
+      [
+        "dic 26",
+        3.335
       ]
     ],
     "fuente": {
