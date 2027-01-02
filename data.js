@@ -1683,14 +1683,14 @@ window.CELV = {
     }
   },
   "pension": {
-    "fecha": "2026-11-25",
-    "actualizado": "2026-12-03",
-    "valor": 1580.6,
-    "hace_un_anio": 1511.1,
-    "media_sistema": 1379.1,
+    "fecha": "2026-12-25",
+    "actualizado": "2027-01-02",
+    "valor": 1580.7,
+    "hace_un_anio": 1512.7,
+    "media_sistema": 1379.3,
     "fuente": {
-      "nombre": "Seguridad Social",
-      "url": "https://revista.seg-social.es/-/nomina-pensiones-noviembre-2026"
+      "nombre": "Ministerio de Inclusión, Seguridad Social y Migraciones (vía Europa Press)",
+      "url": "https://www.elespanol.com/invertia/economia/20261229/gasto-pensiones-sube-diciembre-maximo-millones/1003744509909_0.html"
     }
   },
   "bce": {

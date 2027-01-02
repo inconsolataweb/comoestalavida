@@ -330,6 +330,18 @@ def actualizar_pension(d):
             ul = urllib.parse.unquote(u).lower()
             if ("pension" in ul or "pensión" in ul) and "revaloriz" not in ul and "subir" not in ul and u not in enlaces:
                 enlaces.append(u)
+    # también las notas de prensa del Ministerio en La Moncloa (la revista a veces no publica la nota del mes)
+    mb = "https://www.lamoncloa.gob.es"
+    try:
+        h = get(mb + "/serviciosdeprensa/notasprensa/inclusion/Paginas/index.aspx", timeout=60, intentos=2).decode("utf-8", "replace")
+        for u in re.findall(r'href="([^"]+\.aspx)"', h):
+            ul = u.lower()
+            if "/notasprensa/inclusion/" in ul and "pensi" in ul and "revaloriz" not in ul:
+                u = u if u.startswith("http") else mb + u
+                if u not in enlaces:
+                    enlaces.append(u)
+    except Exception:
+        pass
     # además, la dirección habitual de la nota mensual («nomina-pensiones-<mes>-<año>»), por si ya no sale en portada
     for k in (0, 1):
         f = (HOY.replace(day=1) - dt.timedelta(days=1)) if k else HOY
@@ -340,7 +352,7 @@ def actualizar_pension(d):
     P = d["pension"]
     mejor = None
     leidas = 0
-    for url in enlaces[:10]:
+    for url in enlaces[:16]:
         try:
             t = re.sub(r"<[^>]+>", " ", get(url, timeout=60, intentos=2).decode("utf-8", "replace"))
         except Exception:
